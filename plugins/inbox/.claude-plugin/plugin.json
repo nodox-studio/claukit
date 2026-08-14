@@ -1,0 +1,6 @@
+{
+  "name": "inbox",
+  "description": "Bandeja de entrada global: dicta tareas de cualquier proyecto en una ventana aparte",
+  "version": "0.1.0",
+  "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
+}

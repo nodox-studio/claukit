@@ -1,0 +1,15 @@
+{
+  "description": "Presenta el kit la primera vez que se arranca una sesión tras instalarlo",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/bienvenida.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
