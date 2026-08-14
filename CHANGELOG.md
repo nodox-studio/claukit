@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-08-14
+
+- El nombre del proyecto ya no sale del `basename` a secas. En repos que viven en
+  `<Proyecto>/dev` o `<Proyecto>/src` —bastante común— el backlog se titulaba
+  "Backlog — dev". Ahora, si la carpeta se llama `dev`, `src`, `app`, `code`, `repo`,
+  `main`, `trunk`, `www` o `site`, se usa el nombre del directorio padre.
+
 ## 0.1.0 — 2026-08-14
 
 Primera versión. El kit sale de un entorno personal (`claude-setup`, que se instalaba

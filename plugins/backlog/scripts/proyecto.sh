@@ -15,6 +15,19 @@
 # Uso:  proyecto.sh [--crear]
 #       --crear  crea el brain y un backlog.md vacío si no existen
 
+# Nombre legible del proyecto. El basename a secas no sirve: mucha gente tiene el repo en
+# <Proyecto>/dev o <Proyecto>/src, y el backlog acababa titulándose "Backlog — dev".
+nombre_proyecto() {
+  local ruta="$1" n p
+  n="$(basename "$ruta")"
+  case "$n" in
+    dev|src|app|code|repo|main|trunk|www|site)
+      p="$(basename "$(dirname "$ruta")")"
+      [ -n "$p" ] && [ "$p" != "/" ] && [ "$p" != "." ] && n="$p" ;;
+  esac
+  echo "$n"
+}
+
 BRAIN_DIR="${CLAUDE_KIT_BRAIN_DIR:-brain}"
 MARKERS="${CLAUDE_KIT_MARKERS:-$BRAIN_DIR .git .claude}"
 
@@ -38,11 +51,11 @@ BACKLOG="$BRAIN/backlog.md"
 
 if [ "$1" = "--crear" ]; then
   mkdir -p "$BRAIN" 2>/dev/null
-  [ -f "$BACKLOG" ] || printf '# Backlog — %s\n\n## Does\n\n## Pendings\n\n## Decisiones\n' "$(basename "$ROOT")" > "$BACKLOG"
+  [ -f "$BACKLOG" ] || printf '# Backlog — %s\n\n## Does\n\n## Pendings\n\n## Decisiones\n' "$(nombre_proyecto "$ROOT")" > "$BACKLOG"
 fi
 
 echo "PROYECTO_RUTA: $ROOT"
-echo "PROYECTO: $(basename "$ROOT")"
+echo "PROYECTO: $(nombre_proyecto "$ROOT")"
 echo "BRAIN: $BRAIN"
 echo "BACKLOG: $BACKLOG"
 [ -f "$BACKLOG" ] && echo "BACKLOG_EXISTE: si" || echo "BACKLOG_EXISTE: no"

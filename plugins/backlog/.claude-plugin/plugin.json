@@ -1,6 +1,9 @@
 {
   "name": "backlog",
   "description": "Backlog en markdown dentro del proyecto: /task para capturar, /backlog para revisar y cerrar",
-  "version": "0.1.0",
-  "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
+  "version": "0.1.1",
+  "author": {
+    "name": "Nodox Studio",
+    "email": "somos@nodox.studio"
+  }
 }
