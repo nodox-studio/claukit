@@ -76,6 +76,10 @@ Conviene saberlo antes de instalar nada:
   con AppleScript, y la primera vez macOS pedirá permiso de Accesibilidad para la terminal.
   El resto de plugins no dependen de ningún terminal concreto.
 
+## Licencia
+
+MIT — úsalo, cámbialo y redistribúyelo. Ver [LICENSE](LICENSE).
+
 ---
 
 Hecho por [Nodox Studio](https://nodox.studio).
