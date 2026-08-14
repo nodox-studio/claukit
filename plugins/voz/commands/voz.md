@@ -1,11 +1,17 @@
 ---
 description: Abre el dictado por voz (Whisper en local) en un panel de la terminal
-allowed-tools: Bash(sh:*), Bash(osascript:*), Bash(open:*), Bash(curl:*), Bash(zsh:*)
+allowed-tools: Bash(osascript:*), Bash(open:*)
 ---
 
 Abre la herramienta de dictado por voz claude-voice (Nodox) en un split de Ghostty. Si falta algo por instalar, se configura solo. No confundir con el voice mode nativo de Claude Code (/voice).
 
 **Requiere macOS + Ghostty.** En otro sistema, dilo en una línea y no ejecutes nada.
+
+⚠️ **La primera vez, el paso 1 descarga y ejecuta un script de instalación** desde
+`github.com/nodox-studio/claude-voice`. Antes de lanzarlo, dile al usuario en una línea
+que va a hacer eso y **deja que apruebe él la ejecución** — no lo cueles como paso
+rutinario. Si ya está instalado, el script no descarga nada y termina en menos de un
+segundo.
 
 Sigue estos pasos exactamente, sin explicar nada entre medias:
 

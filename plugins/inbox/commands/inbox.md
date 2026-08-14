@@ -1,6 +1,5 @@
 ---
 description: Abre la bandeja de entrada global en una pestaña nueva, para dictar tareas de cualquier proyecto sin interrumpir esta sesión
-argument-hint: [PROYECTO: primera tarea]
 allowed-tools: Bash(test:*), Bash(osascript:*), Bash(open:*)
 ---
 
@@ -18,12 +17,17 @@ Sigue estos pasos exactamente, sin explicar nada entre medias:
    ejecutes nada: responde en una línea "Ya estás en la bandeja — dicta directamente" y
    para aquí.
 
-2. Abre la pestaña y lanza la bandeja. Si el usuario ha pasado argumentos, van entre
-   comillas detrás de la ruta del script, dentro del mismo keystroke:
+2. Abre la pestaña y lanza la bandeja, con este comando **tal cual**:
 
 ```bash
 osascript -e 'tell application "Ghostty" to activate' && sleep 0.3 && osascript -e 'tell application "System Events" to tell process "Ghostty" to keystroke "t" using {command down}' && sleep 0.8 && osascript -e "tell application \"System Events\" to tell process \"Ghostty\" to keystroke \"bash '${CLAUDE_PLUGIN_ROOT}/scripts/inbox.sh'\n\""
 ```
+
+   ⚠️ **No metas los argumentos del usuario dentro del keystroke**, aunque haya pasado
+   una primera tarea. Un keystroke se teclea literalmente en una terminal: cualquier
+   comilla o `;` en ese texto se convertiría en un comando ejecutándose en la pestaña
+   nueva. Si el usuario ha dictado algo, **pásaselo tú en el paso 4** diciéndole que lo
+   repita en la bandeja, o déjalo estar: son dos segundos.
 
 3. Si el osascript falla con un error de accesibilidad ("not allowed assistive access" o
    error 1002), ejecuta

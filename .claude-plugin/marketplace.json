@@ -11,43 +11,62 @@
       "name": "inicio",
       "description": "Empieza por aquí: explica qué hace cada pieza del kit, recomienda cuáles instalar según cómo trabajes y monta la configuración inicial preguntándote cómo organizas tus proyectos.",
       "category": "productivity",
-      "author": { "name": "Nodox Studio" },
-      "source": "./plugins/inicio"
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/inicio",
+      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/inicio"
     },
     {
       "name": "backlog",
       "description": "El backlog vive en markdown, dentro del proyecto. /task captura una tarea sin cortarte lo que estás haciendo y /backlog la revisa contigo, la enruta y borra lo que ya está hecho.",
       "category": "productivity",
-      "author": { "name": "Nodox Studio" },
-      "source": "./plugins/backlog"
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/backlog",
+      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/backlog"
     },
     {
       "name": "sesiones",
       "description": "Cierra el día sin perder el hilo: /guarda escribe el estado de la sesión en el proyecto y genera un prompt de arranque, y /retomar lo recupera días después y sigue por donde ibas.",
       "category": "productivity",
-      "author": { "name": "Nodox Studio" },
-      "source": "./plugins/sesiones"
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/sesiones",
+      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/sesiones"
     },
     {
       "name": "inbox",
       "description": "Bandeja de entrada global: abre una ventana aparte donde dictas tareas de cualquier proyecto con el nombre delante, y cada una cae en el backlog que le toca sin interrumpir la sesión en la que estabas.",
       "category": "productivity",
-      "author": { "name": "Nodox Studio" },
-      "source": "./plugins/inbox"
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/inbox",
+      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/inbox"
     },
     {
       "name": "figma-cuentas",
       "description": "Para quien tiene varias cuentas de Figma conectadas (personal y de empresa): /figma-cuenta dice cuál está activa y fija la correcta para el resto de la sesión, que es la causa real de casi todos los «no edit access».",
       "category": "design",
-      "author": { "name": "Nodox Studio" },
-      "source": "./plugins/figma-cuentas"
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/figma-cuentas",
+      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/figma-cuentas"
     },
     {
       "name": "voz",
       "description": "Dictado por voz con Whisper en local: /voz abre la herramienta en un panel de la terminal para hablarle a Claude en vez de teclear. Requiere macOS con Ghostty.",
       "category": "workflow",
-      "author": { "name": "Nodox Studio" },
-      "source": "./plugins/voz"
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/voz",
+      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/voz"
     }
-  ]
+  ],
+  "homepage": "https://github.com/nodox-studio/claude-kit"
 }

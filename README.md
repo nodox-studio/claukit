@@ -43,13 +43,31 @@ Ningún comando da por hecha una estructura de carpetas. La raíz del proyecto s
 subiendo desde donde estés hasta encontrar un marcador (`brain/`, `.git/`, `.claude/`), y
 si no encuentra nada **pregunta** en vez de inventarse una ruta.
 
-Dos variables de entorno, si tu organización es distinta:
+Tres variables de entorno, si tu organización es distinta:
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
 | `CLAUDE_KIT_BRAIN_DIR` | `brain` | Nombre de la carpeta del brain dentro del proyecto (`docs`, `.brain`…). |
 | `CLAUDE_KIT_MARKERS` | `brain .git .claude` | Qué marca una raíz de proyecto. |
 | `CLAUDE_KIT_INDICE` | `~/.claude/proyectos.yml` | Dónde vive el índice de proyectos que usa `/inbox`. |
+
+## Qué hace en tu máquina
+
+Conviene saberlo antes de instalar nada:
+
+- **Escribe dentro de tus proyectos**: `brain/backlog.md` y, con el plugin de sesiones, los
+  ficheros del brain. Nada más.
+- **Escribe en `~/.claude/`**: el registro de sesiones, la marca de bienvenida
+  (`.claude-kit-bienvenida`) y, si lo aceptas, el índice de proyectos (`proyectos.yml`).
+- **No envía nada a ningún sitio.** No hay telemetría ni llamadas de red, con **una
+  excepción**: el plugin `voz` descarga su instalador de
+  [`nodox-studio/claude-voice`](https://github.com/nodox-studio/claude-voice) la primera
+  vez que lo usas. El comando te avisa y lo apruebas tú; si no instalas ese plugin, el kit
+  no hace ninguna petición de red.
+- **Nunca reescribe un backlog entero**, solo añade al final: puede haber otra sesión de
+  Claude editando el mismo fichero a la vez.
+- **Ningún comando borra ficheros.** `/backlog` sí borra *líneas* de tareas terminadas,
+  que es su trabajo, y siempre a la vista.
 
 ## Requisitos
 
