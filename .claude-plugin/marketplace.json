@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "claude-kit",
+  "name": "claukit",
   "description": "Kit de productividad para Claude Code: memoria de proyecto en markdown, captura de tareas, guardado y recuperación de sesiones, y dictado por voz. Cada pieza se instala por separado.",
   "owner": {
     "name": "Nodox Studio",
@@ -15,7 +15,7 @@
         "name": "Nodox Studio"
       },
       "source": "./plugins/inicio",
-      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/inicio"
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/inicio"
     },
     {
       "name": "backlog",
@@ -25,7 +25,7 @@
         "name": "Nodox Studio"
       },
       "source": "./plugins/backlog",
-      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/backlog"
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/backlog"
     },
     {
       "name": "sesiones",
@@ -35,7 +35,7 @@
         "name": "Nodox Studio"
       },
       "source": "./plugins/sesiones",
-      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/sesiones"
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/sesiones"
     },
     {
       "name": "inbox",
@@ -45,7 +45,7 @@
         "name": "Nodox Studio"
       },
       "source": "./plugins/inbox",
-      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/inbox"
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/inbox"
     },
     {
       "name": "figma-cuentas",
@@ -55,7 +55,7 @@
         "name": "Nodox Studio"
       },
       "source": "./plugins/figma-cuentas",
-      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/figma-cuentas"
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/figma-cuentas"
     },
     {
       "name": "voz",
@@ -65,8 +65,18 @@
         "name": "Nodox Studio"
       },
       "source": "./plugins/voz",
-      "homepage": "https://github.com/nodox-studio/claude-kit/tree/main/plugins/voz"
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/voz"
+    },
+    {
+      "name": "guard",
+      "description": "La red de seguridad: bloquea comandos destructivos, lectura de ficheros con secretos, force-push y paquetes maliciosos o con CVE conocido antes de que Claude los ejecute. Falla cerrado — si el hook se rompe, no deja pasar nada.",
+      "category": "security",
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/guard",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/guard"
     }
   ],
-  "homepage": "https://github.com/nodox-studio/claude-kit"
+  "homepage": "https://github.com/nodox-studio/claukit"
 }

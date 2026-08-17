@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 — 2026-08-17
+
+**El kit pasa a llamarse ClauKit** y absorbe los hooks de seguridad que vivían en un repo
+aparte. Son el mismo producto, y estaban publicados como dos.
+
+- **Nombre: `claude-kit` → `claukit`.** Se recupera la decisión del 29/04: el nombre no
+  lleva "Claude" dentro, que es trademark de Anthropic. El repo se renombra y el
+  marketplace también. Con él, las variables de entorno (`CLAUDE_KIT_*` → `CLAUKIT_*`) y
+  la marca de bienvenida (`~/.claude/.claukit-bienvenida`). **No hay retrocompatibilidad**:
+  quien lo tuviera instalado debe volver a añadir el marketplace.
+- **Nuevo plugin `guard`**, séptimo del catálogo: los hooks de seguridad de
+  `nodox-studio/claukit`, que era un repo suelto. Bloquea comandos destructivos, lectura de
+  ficheros con secretos, `push --force` y paquetes maliciosos, typosquatted o con CVE
+  conocido. Falla cerrado. Sus 31 tests siguen en verde tras la mudanza.
+- El README ya no dice que el kit "no envía nada a ningún sitio": `guard` consulta OSV para
+  los CVE. Viaja el nombre y la versión del paquete, y se apaga con `CLAUKIT_OFFLINE=1`.
+- Documentada la instalación por terminal (`claude plugin install <plugin>@claukit
+  --scope user`), que evita el menú de selección de scope.
+
 ## 0.1.1 — 2026-08-14
 
 - El nombre del proyecto ya no sale del `basename` a secas. En repos que viven en

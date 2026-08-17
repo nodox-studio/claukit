@@ -6,9 +6,9 @@
 #
 # El índice de proyectos (nombre → ruta del backlog) es opcional: si no existe, la
 # bandeja se ofrece a crearlo preguntando al usuario cómo tiene organizados sus repos.
-# Se puede mover con CLAUDE_KIT_INDICE.
+# Se puede mover con CLAUKIT_INDICE.
 
-INDICE="${CLAUDE_KIT_INDICE:-$HOME/.claude/proyectos.yml}"
+INDICE="${CLAUKIT_INDICE:-$HOME/.claude/proyectos.yml}"
 
 cd "$HOME" || exit 1
 

@@ -22,7 +22,7 @@ nombre_proyecto() {
   echo "$n"
 }
 
-BRAIN_DIR="${CLAUDE_KIT_BRAIN_DIR:-brain}"
+BRAIN_DIR="${CLAUKIT_BRAIN_DIR:-brain}"
 ROOT=""
 d="$PWD"
 while [ "$d" != "/" ] && [ "$d" != "$HOME" ]; do

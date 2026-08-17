@@ -42,7 +42,7 @@ sino **no perder el hilo entre sesiones**. Cada pieza se instala por separado.
      estructura: cada uno lo tiene a su manera.
    - Pregúntale **cómo quiere llamar a la carpeta del brain** dentro de cada proyecto
      (por defecto `brain/`; si prefiere `docs/` o `.brain/`, se fija con la variable
-     de entorno `CLAUDE_KIT_BRAIN_DIR` en su `settings.json`).
+     de entorno `CLAUKIT_BRAIN_DIR` en su `settings.json`).
    - Si tiene el plugin **inbox**, ofrécele crear el **índice de proyectos**
      (`~/.claude/proyectos.yml`): recorre las carpetas que te haya dicho buscando
      repos y `brain/backlog.md`, enséñale la lista que has encontrado para que la

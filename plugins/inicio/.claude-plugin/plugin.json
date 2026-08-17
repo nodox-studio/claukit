@@ -1,6 +1,6 @@
 {
   "name": "inicio",
   "description": "Guía de entrada al Claude Kit: qué hace cada pieza, cuál te conviene y configuración inicial guiada",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
 }

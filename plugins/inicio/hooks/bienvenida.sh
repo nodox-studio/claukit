@@ -3,9 +3,9 @@
 # contexto para que Claude presente el kit al usuario. Después no vuelve a hacer nada:
 # un saludo repetido cada sesión sería ruido, no onboarding.
 #
-# Para volver a verlo:  rm ~/.claude/.claude-kit-bienvenida
+# Para volver a verlo:  rm ~/.claude/.claukit-bienvenida
 
-MARCA="${CLAUDE_KIT_MARCA:-$HOME/.claude/.claude-kit-bienvenida}"
+MARCA="${CLAUKIT_MARCA:-$HOME/.claude/.claukit-bienvenida}"
 
 [ -f "$MARCA" ] && exit 0
 

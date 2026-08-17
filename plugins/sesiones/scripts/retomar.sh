@@ -5,7 +5,7 @@
 #     y un resumen de las de los demás.
 #   - solo: lista las sesiones locales de ~/.claude (todas tus ventanas/proyectos).
 # El nombre de la carpeta del brain es configurable: no todo el mundo la llama "brain".
-BRAIN_DIR="${CLAUDE_KIT_BRAIN_DIR:-brain}"
+BRAIN_DIR="${CLAUKIT_BRAIN_DIR:-brain}"
 ROOT=""
 d="$PWD"
 while [ "$d" != "/" ] && [ "$d" != "$HOME" ]; do

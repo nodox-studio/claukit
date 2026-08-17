@@ -7,9 +7,9 @@
 # SIN_PROYECTO y quien llame decide (normalmente, preguntar al usuario).
 #
 # Configurable con variables de entorno:
-#   CLAUDE_KIT_BRAIN_DIR   nombre de la carpeta del brain dentro del proyecto
+#   CLAUKIT_BRAIN_DIR   nombre de la carpeta del brain dentro del proyecto
 #                          (por defecto "brain"; p. ej. "docs" o ".brain")
-#   CLAUDE_KIT_MARKERS     marcadores que identifican una raíz de proyecto,
+#   CLAUKIT_MARKERS     marcadores que identifican una raíz de proyecto,
 #                          separados por espacios (por defecto: el brain, .git y .claude)
 #
 # Uso:  proyecto.sh [--crear]
@@ -28,8 +28,8 @@ nombre_proyecto() {
   echo "$n"
 }
 
-BRAIN_DIR="${CLAUDE_KIT_BRAIN_DIR:-brain}"
-MARKERS="${CLAUDE_KIT_MARKERS:-$BRAIN_DIR .git .claude}"
+BRAIN_DIR="${CLAUKIT_BRAIN_DIR:-brain}"
+MARKERS="${CLAUKIT_MARKERS:-$BRAIN_DIR .git .claude}"
 
 ROOT=""
 d="$PWD"
