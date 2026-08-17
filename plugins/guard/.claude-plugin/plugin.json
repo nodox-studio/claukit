@@ -1,0 +1,6 @@
+{
+  "name": "guard",
+  "description": "Hooks de seguridad: bloquea comandos peligrosos, acceso a ficheros sensibles, force-push y ataques de cadena de suministro antes de que se ejecuten",
+  "version": "0.1.1",
+  "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
+}

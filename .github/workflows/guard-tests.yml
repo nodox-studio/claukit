@@ -1,0 +1,38 @@
+name: guard tests
+
+# The guard test suite is deliberately NOT run on developer laptops: it prints
+# textbook attack signatures on process command lines and endpoint agents flag
+# the host for it (see plugins/guard/tests/_edr-guard.sh). CI is its home.
+
+on:
+  push:
+    paths:
+      - 'plugins/guard/**'
+      - '.github/workflows/guard-tests.yml'
+  pull_request:
+    paths:
+      - 'plugins/guard/**'
+      - '.github/workflows/guard-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # Unlocks the suite — the gate in _edr-guard.sh is opt-in by design.
+      CLAUKIT_ALLOW_GUARD_TESTS: '1'
+      # No OSV lookups: keeps the run deterministic and offline.
+      CLAUKIT_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check prerequisites
+        run: |
+          python3 --version
+          jq --version
+
+      - name: Run guard test suite
+        run: bash plugins/guard/tests/run-all.sh
