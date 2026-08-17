@@ -13,9 +13,9 @@ mkdir -p "$(dirname "$MARCA")" 2>/dev/null
 date '+%Y-%m-%d %H:%M' > "$MARCA" 2>/dev/null
 
 cat << 'EOF'
-[Claude Kit recién instalado — primera sesión]
+[ClauKit recién instalado — primera sesión]
 
-Antes de nada, preséntate brevemente al usuario: acaba de instalar Claude Kit y aún no
+Antes de nada, preséntate brevemente al usuario: acaba de instalar ClauKit y aún no
 sabe qué le ha entrado. En 4-6 líneas, en su idioma:
 
 - Di qué comandos tiene disponibles AHORA MISMO (mira los que existen de verdad en esta

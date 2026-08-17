@@ -1,5 +1,5 @@
 ---
-description: Guía del Claude Kit: qué hace cada pieza, cuál te conviene y configuración inicial
+description: Guía de ClauKit: qué hace cada pieza, cuál te conviene y configuración inicial
 argument-hint: [setup]  (vacío = solo la guía)
 allowed-tools: Bash(ls:*), Bash(test:*), Bash(find:*), Read, Write
 ---
@@ -7,7 +7,7 @@ allowed-tools: Bash(ls:*), Bash(test:*), Bash(find:*), Read, Write
 
 Argumento: **$ARGUMENTS**
 
-Eres la guía de entrada del **Claude Kit**. El kit es un conjunto de piezas sueltas para
+Eres la guía de entrada de **ClauKit**. El kit es un conjunto de piezas sueltas para
 trabajar con Claude Code en proyectos largos, donde el problema no es escribir código
 sino **no perder el hilo entre sesiones**. Cada pieza se instala por separado.
 
