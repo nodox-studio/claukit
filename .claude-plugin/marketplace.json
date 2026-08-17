@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claukit",
-  "description": "Kit de productividad para Claude Code: memoria de proyecto en markdown, captura de tareas, guardado y recuperación de sesiones, y dictado por voz. Cada pieza se instala por separado.",
+  "description": "A kit for Claude Code: project memory in markdown, task capture, session save and resume, voice dictation, and a security net. Every piece installs on its own.",
   "owner": {
     "name": "Nodox Studio",
     "email": "somos@nodox.studio"
@@ -9,8 +9,9 @@
   "plugins": [
     {
       "name": "inicio",
-      "description": "Empieza por aquí: explica qué hace cada pieza del kit, recomienda cuáles instalar según cómo trabajes y monta la configuración inicial preguntándote cómo organizas tus proyectos.",
+      "description": "Start here: explains what each piece of the kit does, recommends which ones to install for the way you work, and walks you through the initial setup by asking how you organise your projects.",
       "category": "productivity",
+      "keywords": ["command", "hook", "onboarding", "setup", "guide"],
       "author": {
         "name": "Nodox Studio"
       },
@@ -19,8 +20,9 @@
     },
     {
       "name": "backlog",
-      "description": "El backlog vive en markdown, dentro del proyecto. /task captura una tarea sin cortarte lo que estás haciendo y /backlog la revisa contigo, la enruta y borra lo que ya está hecho.",
+      "description": "The backlog lives in markdown, inside the project. /task files a task without derailing what you are doing, and /backlog reviews it with you, routes it, and clears what is already done.",
       "category": "productivity",
+      "keywords": ["command", "backlog", "tasks", "markdown", "project-memory"],
       "author": {
         "name": "Nodox Studio"
       },
@@ -29,8 +31,9 @@
     },
     {
       "name": "sesiones",
-      "description": "Cierra el día sin perder el hilo: /guarda escribe el estado de la sesión en el proyecto y genera un prompt de arranque, y /retomar lo recupera días después y sigue por donde ibas.",
+      "description": "End the day without losing the thread: /guarda writes the session state into the project and generates a startup prompt, and /retomar picks it up days later and continues where you left off.",
       "category": "productivity",
+      "keywords": ["command", "sessions", "context", "handoff", "resume"],
       "author": {
         "name": "Nodox Studio"
       },
@@ -39,8 +42,9 @@
     },
     {
       "name": "inbox",
-      "description": "Bandeja de entrada global: abre una ventana aparte donde dictas tareas de cualquier proyecto con el nombre delante, y cada una cae en el backlog que le toca sin interrumpir la sesión en la que estabas.",
+      "description": "A global inbox: opens a separate window where you dictate tasks for any project, name first, and each one lands in the right backlog without interrupting the session you were in.",
       "category": "productivity",
+      "keywords": ["command", "inbox", "capture", "routing", "multi-project"],
       "author": {
         "name": "Nodox Studio"
       },
@@ -49,8 +53,9 @@
     },
     {
       "name": "figma-cuentas",
-      "description": "Para quien tiene varias cuentas de Figma conectadas (personal y de empresa): /figma-cuenta dice cuál está activa y fija la correcta para el resto de la sesión, que es la causa real de casi todos los «no edit access».",
+      "description": "For anyone with several Figma accounts connected (personal and work): /figma-cuenta tells you which one is active and pins the right one for the rest of the session, which is the real cause of almost every \"no edit access\".",
       "category": "design",
+      "keywords": ["command", "figma", "accounts", "mcp", "design"],
       "author": {
         "name": "Nodox Studio"
       },
@@ -59,8 +64,9 @@
     },
     {
       "name": "voz",
-      "description": "Dictado por voz con Whisper en local: /voz abre la herramienta en un panel de la terminal para hablarle a Claude en vez de teclear. Requiere macOS con Ghostty.",
-      "category": "workflow",
+      "description": "Voice dictation with Whisper running locally: /voz opens the tool in a terminal pane so you can talk to Claude instead of typing. Requires macOS with Ghostty.",
+      "category": "productivity",
+      "keywords": ["command", "voice", "dictation", "whisper", "macos"],
       "author": {
         "name": "Nodox Studio"
       },
@@ -69,8 +75,9 @@
     },
     {
       "name": "guard",
-      "description": "La red de seguridad: bloquea comandos destructivos, lectura de ficheros con secretos, force-push y paquetes maliciosos o con CVE conocido antes de que Claude los ejecute. Falla cerrado — si el hook se rompe, no deja pasar nada.",
+      "description": "The safety net: blocks destructive commands, reads of secret-bearing files, force pushes, and malicious or CVE-affected packages before Claude runs them. Fails closed — if the hook breaks, nothing gets through.",
       "category": "security",
+      "keywords": ["hook", "security", "supply-chain", "secrets", "guardrails"],
       "author": {
         "name": "Nodox Studio"
       },
