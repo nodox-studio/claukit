@@ -1,55 +1,80 @@
 # Changelog
 
+All notable changes to this project are documented here. Format follows
+[Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
+
 ## 0.2.0 — 2026-08-17
 
-**El kit pasa a llamarse ClauKit** y absorbe los hooks de seguridad que vivían en un repo
-aparte. Son el mismo producto, y estaban publicados como dos.
+**The kit is now called ClauKit**, and it absorbs the security hooks that lived in a
+separate repository. Same product, published twice by accident.
 
-- **Nombre: `claude-kit` → `claukit`.** Se recupera la decisión del 29/04: el nombre no
-  lleva "Claude" dentro, que es trademark de Anthropic. El repo se renombra y el
-  marketplace también. Con él, las variables de entorno (`CLAUDE_KIT_*` → `CLAUKIT_*`) y
-  la marca de bienvenida (`~/.claude/.claukit-bienvenida`). **No hay retrocompatibilidad**:
-  quien lo tuviera instalado debe volver a añadir el marketplace.
-- **Nuevo plugin `guard`**, séptimo del catálogo: los hooks de seguridad de
-  `nodox-studio/claukit`, que era un repo suelto. Bloquea comandos destructivos, lectura de
-  ficheros con secretos, `push --force` y paquetes maliciosos, typosquatted o con CVE
-  conocido. Falla cerrado. Sus 31 tests siguen en verde tras la mudanza.
-- El README ya no dice que el kit "no envía nada a ningún sitio": `guard` consulta OSV para
-  los CVE. Viaja el nombre y la versión del paquete, y se apaga con `CLAUKIT_OFFLINE=1`.
-- Documentada la instalación por terminal (`claude plugin install <plugin>@claukit
-  --scope user`), que evita el menú de selección de scope.
+### Changed
+
+- **Name: `claude-kit` → `claukit`.** Restores the decision made on 2026-04-29: the name
+  does not carry "Claude" inside it, which is an Anthropic trademark. Repository and
+  marketplace both renamed, along with the environment variables (`CLAUDE_KIT_*` →
+  `CLAUKIT_*`) and the welcome marker (`~/.claude/.claukit-bienvenida`).
+  **No backwards compatibility** — anyone who had it installed must add the marketplace again.
+- Documentation is now written in **English**, with a Spanish translation in
+  [`README.es.md`](README.es.md).
+- Every plugin declares its **category** and **type**, and ships its own README covering
+  both the user and the LLM that installs it. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- `voz` moves from category `workflow` to `productivity`: `workflow` is not part of the
+  vocabulary the Claude Code plugin catalog uses.
+- The README no longer claims the kit "sends nothing anywhere" — `guard` queries OSV for
+  CVEs. Package name and version travel, and `CLAUKIT_OFFLINE=1` turns it off.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org) from here on.
+
+### Added
+
+- **New plugin `guard`**, the seventh in the catalog: the security hooks from the former
+  standalone repository. Blocks destructive commands, reads of secret-bearing files,
+  `push --force`, and malicious, typosquatted or CVE-affected packages. Fails closed.
+- **CI** (`.github/workflows/guard-tests.yml`) — the guard test suite now runs on every
+  change to `plugins/guard/`.
+- Non-interactive install documented: `claude plugin install <plugin>@claukit --scope user`
+  skips the scope picker.
+
+### Security
+
+- **The guard test suite is opt-in and fails closed.** It hands the hook textbook attack
+  signatures as strings — nothing is ever executed — but those strings travel on
+  child-process command lines, where an endpoint agent reads them as a live intrusion. A
+  local run got a developer host isolated from a corporate network on 2026-08-17. The suite
+  now requires `CLAUKIT_ALLOW_GUARD_TESTS=1` and belongs in CI.
 
 ## 0.1.1 — 2026-08-14
 
-- El nombre del proyecto ya no sale del `basename` a secas. En repos que viven en
-  `<Proyecto>/dev` o `<Proyecto>/src` —bastante común— el backlog se titulaba
-  "Backlog — dev". Ahora, si la carpeta se llama `dev`, `src`, `app`, `code`, `repo`,
-  `main`, `trunk`, `www` o `site`, se usa el nombre del directorio padre.
+### Fixed
+
+- Project name no longer comes from a bare `basename`. In repositories living under
+  `<Project>/dev` or `<Project>/src` — common enough — the backlog was titled
+  "Backlog — dev". When the folder is named `dev`, `src`, `app`, `code`, `repo`, `main`,
+  `trunk`, `www` or `site`, the parent directory name is used instead.
 
 ## 0.1.0 — 2026-08-14
 
-Primera versión. El kit sale de un entorno personal (`claude-setup`, que se instalaba
-clonando el repo y enlazando symlinks) y pasa a ser un marketplace de plugins.
+First release. The kit leaves a personal setup (`claude-setup`, installed by cloning the
+repo and linking symlinks) and becomes a plugin marketplace.
 
-**Seis paquetes, instalables por separado:** `inicio` · `backlog` · `sesiones` · `inbox` ·
+**Six packages, installable separately:** `inicio` · `backlog` · `sesiones` · `inbox` ·
 `figma-cuentas` · `voz`.
 
-**Qué cambió al empaquetarlo:**
+### Changed
 
-- Ningún comando asume ya una estructura de carpetas. La raíz del proyecto se detecta por
-  marcadores y, si no hay ninguno, se pregunta en vez de caer en una ruta por defecto.
-- El nombre de la carpeta del brain, los marcadores y la ubicación del índice de proyectos
-  son configurables por variable de entorno.
-- `/figma-cuenta` deja de asumir dos cuentas concretas: descubre los servidores MCP de
-  Figma conectados, sean los que sean.
-- Onboarding que se presenta una sola vez y mira qué comandos hay instalados de verdad.
+- No command assumes a folder layout any more. The project root is detected by markers and,
+  when there is none, the user is asked instead of falling back to a default path.
+- Brain folder name, root markers and project index location are configurable by
+  environment variable.
+- `/figma-cuenta` no longer assumes two specific accounts: it discovers whichever Figma MCP
+  servers are connected.
+- Onboarding introduces itself once and reports the commands actually installed.
 
-**Seguridad**, antes de publicar:
+### Security
 
-- `/task` ya no interpola el texto de la tarea en una línea de shell. Una tarea con
-  comillas o `;` ejecutaba lo que viniera detrás; ahora se escribe con heredoc
-  entrecomillado.
-- `/voz` pedía `Bash(sh:*)` y `Bash(zsh:*)`, que es permiso para ejecutar cualquier cosa.
-  Ahora solo `osascript` y `open`, y su instalador remoto lo apruebas tú.
-- `/inbox` ya no admite pasar la primera tarea como argumento: viajaba dentro de un
-  keystroke de AppleScript, donde un `;` se habría convertido en un comando.
+- `/task` no longer interpolates task text into a shell line. A task containing quotes or
+  `;` executed whatever followed; it is now written with a quoted heredoc.
+- `/voz` requested `Bash(sh:*)` and `Bash(zsh:*)` — permanent permission to run anything.
+  Reduced to `osascript` and `open`, and its remote installer is approved by the user.
+- `/inbox` no longer accepts the first task as an argument: it travelled inside an
+  AppleScript keystroke, where a `;` would have been typed as a command.

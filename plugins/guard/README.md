@@ -1,4 +1,6 @@
-# ClauKit
+# guard
+
+> **Type:** hook · **Category:** security · Part of [ClauKit](../../README.md)
 
 Security hooks for Claude Code. Blocks dangerous commands, sensitive file access, force-pushes, and supply-chain attacks before they execute.
 
@@ -41,18 +43,18 @@ Each rule returns one of three outcomes — borrowed from the underlying Claude 
 ## Install
 
 ```bash
-# Add the Nodox Studio marketplace
+# Add the marketplace
 /plugin marketplace add nodox-studio/claukit
 
-# Install the plugin
-/plugin install claukit@nodox-studio
+# Install this plugin
+/plugin install guard@claukit
 ```
 
 The hooks are active immediately. No `settings.json` patching, no installer script, no manual steps.
 
 ## Verify
 
-After install, run `/plugin list` and confirm `claukit` is enabled. Then try a benign block to confirm the hook fires:
+After install, run `/plugin list` and confirm `guard` is enabled. Then try a benign block to confirm the hook fires:
 
 ```
 Run "git push --force origin main"
@@ -114,9 +116,9 @@ CLAUKIT_ALLOW_GUARD_TESTS=1 bash plugins/guard/tests/run-all.sh
 
 Hooks not firing:
 ```bash
-/plugin list                          # is claukit enabled?
-claude plugin validate ~/Code/claukit # is the manifest valid?
-/reload-plugins                       # force reload after a manifest edit
+/plugin list                     # is guard enabled?
+claude plugin validate <repo>    # is the manifest valid?
+/reload-plugins                  # force reload after a manifest edit
 ```
 
 Verify the hook scripts run cleanly outside Claude:
@@ -129,8 +131,8 @@ A `deny` JSON response confirms the hook is functional.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](../../LICENSE).
 
 ## Security policy
 
-See [SECURITY.md](SECURITY.md) for vulnerability disclosure.
+See [SECURITY.md](../../SECURITY.md) for vulnerability disclosure.

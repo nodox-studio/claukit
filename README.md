@@ -1,22 +1,25 @@
 # ClauKit
 
-Piezas sueltas para trabajar con Claude Code en proyectos largos, donde el problema no es
-escribir código sino **no perder el hilo entre sesiones**.
+*[Leer en español](README.es.md)*
 
-La idea es una sola: **el estado del proyecto vive en markdown dentro del propio repo**
-(`brain/`), no en la memoria de Claude ni en el historial del chat. Por eso sobrevive a
-cerrar la ventana, se lee sin Claude delante y se versiona con git como el resto del código.
+Loose pieces for working with Claude Code on long projects, where the hard part isn't
+writing code — it's **not losing the thread between sessions**.
 
-## Instalación
+One idea holds it together: **project state lives in markdown inside the repo itself**
+(`brain/`), not in Claude's memory and not in the chat history. So it survives closing the
+window, it reads fine without Claude in front of it, and git versions it like everything
+else.
+
+## Install
 
 ```
 /plugin marketplace add nodox-studio/claukit
 ```
 
-Y después, solo lo que te interese:
+Then only what you want:
 
 ```
-/plugin install inicio@claukit          # empieza por aquí
+/plugin install inicio@claukit          # start here
 /plugin install backlog@claukit
 /plugin install sesiones@claukit
 /plugin install inbox@claukit
@@ -25,75 +28,85 @@ Y después, solo lo que te interese:
 /plugin install guard@claukit
 ```
 
-Cada plugin es independiente: no hace falta instalarlos todos ni en un orden concreto.
+Every plugin is independent — you don't need all of them, or any particular order.
 
-Desde la terminal, sin abrir el menú de selección:
+From the terminal, skipping the scope picker:
 
 ```
 claude plugin install inicio@claukit --scope user
 ```
 
-## Qué hay dentro
+## What's inside
 
-| Plugin | Comandos | Para qué sirve |
+| Plugin | Type | Category | Entry points | What it does |
+|---|---|---|---|---|
+| **inicio** | command + hook | productivity | `/kit` | The guide: what each piece does, plus a guided first-run setup. Introduces itself once, on your first session. |
+| **backlog** | command | productivity | `/task` `/backlog` | `/task` files a task without derailing what you're doing. `/backlog` reviews it with you, routes it, and clears what's done. |
+| **sesiones** | command | productivity | `/guarda` `/retomar` | `/guarda` writes the session state and leaves a startup prompt. `/retomar` picks it up days later, asks you the decisions left open, and continues. |
+| **inbox** | command | productivity | `/inbox` | A separate window where you dictate tasks for *any* project, name first. Each lands in the right backlog. |
+| **figma-cuentas** | command | design | `/figma-cuenta` | With several Figma accounts connected, tells you which is active and pins the right one. Almost every "no edit access" is this. |
+| **voz** | command | productivity | `/voz` | Voice dictation with Whisper running locally, in a terminal pane. |
+| **guard** | hook | security | — (runs on its own) | The safety net. Blocks destructive commands, reads of secret-bearing files, `push --force`, and malicious or CVE-affected packages before they run. Fails closed. See [its README](plugins/guard/README.md). |
+
+Types follow the usual vocabulary: a **command** is invoked by you (`/something`), a **hook**
+fires on a host event without being asked, a **skill** is a capability the model reaches for
+on its own, and an **agent** is a subagent with its own system prompt.
+
+## It doesn't assume how you work
+
+No command assumes a folder layout. The project root is found by walking up from wherever
+you are until it hits a marker (`brain/`, `.git/`, `.claude/`), and if it finds nothing it
+**asks** instead of inventing a path.
+
+Three environment variables, if your setup differs:
+
+| Variable | Default | What it does |
 |---|---|---|
-| **inicio** | `/kit` | La guía: qué hace cada pieza y configuración inicial guiada. Se presenta solo la primera vez que arrancas una sesión. |
-| **backlog** | `/task` `/backlog` | `/task` apunta una tarea sin cortarte lo que estás haciendo. `/backlog` la revisa contigo, la coloca en su sitio y borra lo que ya está hecho. |
-| **sesiones** | `/guarda` `/retomar` | `/guarda` escribe el estado de la sesión y deja un prompt de arranque. `/retomar` lo recupera días después, te pregunta las decisiones que quedaron abiertas y sigue. |
-| **inbox** | `/inbox` | Una ventana aparte donde dictas tareas de *cualquier* proyecto con el nombre delante. Cada una cae en el backlog que le toca. |
-| **figma-cuentas** | `/figma-cuenta` | Con varias cuentas de Figma conectadas, dice cuál está activa y fija la correcta. Casi todos los "no edit access" son eso. |
-| **voz** | `/voz` | Dictado por voz con Whisper en local, en un panel de la terminal. |
-| **guard** | — (hooks) | La red de seguridad. Bloquea comandos destructivos, lectura de ficheros con secretos, `push --force` y paquetes maliciosos o con CVE conocido, antes de que se ejecuten. Falla cerrado. Ver [su README](plugins/guard/README.md). |
+| `CLAUKIT_BRAIN_DIR` | `brain` | Name of the brain folder inside the project (`docs`, `.brain`…). |
+| `CLAUKIT_MARKERS` | `brain .git .claude` | What marks a project root. |
+| `CLAUKIT_INDICE` | `~/.claude/proyectos.yml` | Where the project index used by `/inbox` lives. |
 
-## No asume cómo trabajas
+## What it does on your machine
 
-Ningún comando da por hecha una estructura de carpetas. La raíz del proyecto se detecta
-subiendo desde donde estés hasta encontrar un marcador (`brain/`, `.git/`, `.claude/`), y
-si no encuentra nada **pregunta** en vez de inventarse una ruta.
+Worth knowing before installing anything:
 
-Tres variables de entorno, si tu organización es distinta:
+- **Writes inside your projects**: `brain/backlog.md` and, with the sessions plugin, the
+  brain files. Nothing else.
+- **Writes in `~/.claude/`**: the session log, the welcome marker (`.claukit-bienvenida`)
+  and, if you accept it, the project index (`proyectos.yml`).
+- **No telemetry.** Nothing you do is recorded or sent anywhere. Only two plugins make
+  network requests, and neither carries your data:
+  - `voz` downloads its installer from
+    [`nodox-studio/claude-voice`](https://github.com/nodox-studio/claude-voice) the first
+    time you use it. The command tells you, and you approve it.
+  - `guard` queries [OSV](https://osv.dev) to check whether a package you're about to
+    install has a known CVE. Package name and version travel, nothing else. Turn it off
+    with `CLAUKIT_OFFLINE=1`.
 
-| Variable | Por defecto | Qué hace |
-|---|---|---|
-| `CLAUKIT_BRAIN_DIR` | `brain` | Nombre de la carpeta del brain dentro del proyecto (`docs`, `.brain`…). |
-| `CLAUKIT_MARKERS` | `brain .git .claude` | Qué marca una raíz de proyecto. |
-| `CLAUKIT_INDICE` | `~/.claude/proyectos.yml` | Dónde vive el índice de proyectos que usa `/inbox`. |
+  Without those two plugins, the kit makes no network requests at all.
+- **Never rewrites a whole backlog**, only appends: another Claude session may be editing
+  the same file at the same time.
+- **No command deletes files.** `/backlog` does delete *lines* for finished tasks — that's
+  its job — and always in plain sight.
 
-## Qué hace en tu máquina
+## Requirements
 
-Conviene saberlo antes de instalar nada:
+- **Whole kit**: Claude Code. Scripts are bash/zsh (macOS and Linux).
+- **`guard`**: `python3` and `jq`. No dependencies beyond the standard library.
+- **`inbox` and `voz`**: macOS with [Ghostty](https://ghostty.org) — they open tabs and
+  panes through AppleScript, and macOS will ask for Accessibility permission the first
+  time. No other plugin depends on a particular terminal.
 
-- **Escribe dentro de tus proyectos**: `brain/backlog.md` y, con el plugin de sesiones, los
-  ficheros del brain. Nada más.
-- **Escribe en `~/.claude/`**: el registro de sesiones, la marca de bienvenida
-  (`.claukit-bienvenida`) y, si lo aceptas, el índice de proyectos (`proyectos.yml`).
-- **No hay telemetría.** Nada de lo que haces se registra ni se envía. Solo dos plugins
-  hacen peticiones de red, y ninguna lleva datos tuyos:
-  - `voz` descarga su instalador de
-    [`nodox-studio/claude-voice`](https://github.com/nodox-studio/claude-voice) la primera
-    vez que lo usas. El comando te avisa y lo apruebas tú.
-  - `guard` consulta [OSV](https://osv.dev) para saber si un paquete que vas a instalar
-    tiene un CVE conocido. Viaja el nombre y la versión del paquete, nada más. Se apaga
-    con `CLAUKIT_OFFLINE=1`.
+## Contributing
 
-  Sin esos dos plugins, el kit no hace ninguna petición de red.
-- **Nunca reescribe un backlog entero**, solo añade al final: puede haber otra sesión de
-  Claude editando el mismo fichero a la vez.
-- **Ningún comando borra ficheros.** `/backlog` sí borra *líneas* de tareas terminadas,
-  que es su trabajo, y siempre a la vista.
+Every piece declares its category and type, ships documentation for **both** the user and
+the LLM that installs it, and follows [Conventional Commits](https://www.conventionalcommits.org).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Requisitos
+## License
 
-- **Todo el kit**: Claude Code. Los scripts son bash/zsh (macOS y Linux).
-- **`guard`**: `python3` y `jq`. Sin dependencias más allá de la librería estándar.
-- **`inbox` y `voz`**: macOS con [Ghostty](https://ghostty.org) — abren pestañas y paneles
-  con AppleScript, y la primera vez macOS pedirá permiso de Accesibilidad para la terminal.
-  El resto de plugins no dependen de ningún terminal concreto.
-
-## Licencia
-
-MIT — úsalo, cámbialo y redistribúyelo. Ver [LICENSE](LICENSE).
+MIT — use it, change it, redistribute it. See [LICENSE](LICENSE).
 
 ---
 
-Hecho por [Nodox Studio](https://nodox.studio).
+Built by [Nodox Studio](https://nodox.studio).
