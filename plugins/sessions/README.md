@@ -20,6 +20,21 @@ The point isn't a diary. It's that the next session starts knowing what the last
 |---|---|---|
 | `/save [note]` | command | Saves the session: updates the backlog, refreshes the live context, and writes a session log with a startup prompt. |
 | `/continue [n \| keyword]` | command | Lists the last 5 saved sessions and resumes the one you pick, open decisions included. |
+| autosave | hook (`UserPromptSubmit`) | Once the context window passes a threshold, asks Claude to run `/save` before answering. |
+
+## Autosave
+
+A long session dies at compaction with its state living only in the transcript. This hook
+watches how full the context window is and, **once per session**, tells Claude to save
+before answering you — so the next window starts knowing what this one knew.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `CLAUKIT_AUTOSAVE` | `1` | Set to `0` to turn it off. |
+| `CLAUKIT_AUTOSAVE_PCT` | `70` | Threshold, as a percentage of the context window. |
+
+It fires once and then stays quiet: nagging is worse than not asking. The flag lives in
+`~/.claude/.claukit/autosave/`, keyed by session — nothing is written into your projects.
 
 ## Where it writes
 

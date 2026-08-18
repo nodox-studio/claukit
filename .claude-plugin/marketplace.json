@@ -31,9 +31,9 @@
     },
     {
       "name": "sessions",
-      "description": "End the day without losing the thread: /save writes the session state into the project and generates a startup prompt, and /continue picks it up days later and continues where you left off.",
+      "description": "End the day without losing the thread: /save writes the session state into the project and generates a startup prompt, and /continue picks it up days later and continues where you left off. Saves on its own when the context window fills up.",
       "category": "productivity",
-      "keywords": ["command", "sessions", "context", "handoff", "resume"],
+      "keywords": ["command", "hook", "sessions", "context", "handoff", "autosave"],
       "author": {
         "name": "Nodox Studio"
       },

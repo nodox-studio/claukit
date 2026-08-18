@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.5.0 — 2026-08-18
+
+### Added
+
+- **Autosave** (`sessions`) — a `UserPromptSubmit` hook that watches how full the context
+  window is and, once it passes a threshold, asks Claude to run `/save` before answering.
+  A long session otherwise dies at compaction with its state only in the transcript.
+
+  Fires **once per session**: nagging is worse than not asking. `CLAUKIT_AUTOSAVE=0` turns
+  it off, `CLAUKIT_AUTOSAVE_PCT` moves the threshold (70 by default). The flag lives under
+  `~/.claude/.claukit/autosave/`, so nothing is written into your projects. Reads the
+  transcript newest-first with `tac` or `tail -r`, whichever exists, and gives up rather
+  than scanning a large file with neither.
+
 ## 0.4.0 — 2026-08-18
 
 Everything the kit ships is now in English, and the commands have short names.

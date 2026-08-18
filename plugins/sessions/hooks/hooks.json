@@ -1,0 +1,15 @@
+{
+  "description": "Offers to save the session once its context window fills up",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/autosave.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}

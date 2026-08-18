@@ -1,7 +1,7 @@
 {
   "name": "sessions",
   "description": "Guardar y recuperar el contexto de una sesión de trabajo: /save y /continue",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Nodox Studio",
     "email": "somos@nodox.studio"
