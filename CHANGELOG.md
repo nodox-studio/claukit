@@ -3,6 +3,34 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.4.0 — 2026-08-18
+
+### Added
+
+- **`ventanas`** — eighth plugin. `/ventanas` lays out every Ghostty window in a grid on one
+  monitor, in a single step, for when several Claude Code sessions run in separate windows and
+  you want to see all of them at once. Window managers like Rectangle, or the tiling built into
+  macOS 26, move the focused window one at a time; this takes all of them. It moves windows and
+  never touches the processes inside them.
+
+  Ships `ghostty-grid`, a dependency-free JXA script installed into `~/.local/bin` on first
+  run, so it also works from a terminal and from a keyboard shortcut with no Claude session
+  open. `--watch` re-tiles on its own when windows open, close, or get dragged, and is
+  deliberately blocked from `/ventanas` — it never returns and would hang the session.
+
+  Three things this had to work around, documented because they are not obvious:
+
+  - Ghostty **renames its windows while running** (the Claude Code spinner), which breaks an
+    Accessibility reference mid-call and reshuffles any title-based ordering. Windows are
+    tracked by index and remapped by normalised title.
+  - Ghostty **cancels a resize** when another instruction arrives on top of it, and takes a
+    moment to settle. Placement runs in rounds and verifies the real result instead of
+    trusting the call.
+  - `NSScreen.visibleFrame` **does not subtract the menu bar macOS puts on secondary
+    displays** (30 px on a Dell P2422HE, 33 px on a notched built-in), so the top row lands
+    off-screen. The value cannot be derived, so it is measured — push a window into the
+    corner, see where it actually lands — and cached per screen.
+
 ## 0.3.1 — 2026-08-18
 
 ### Fixed

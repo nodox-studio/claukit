@@ -74,6 +74,17 @@
       "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/voz"
     },
     {
+      "name": "ventanas",
+      "description": "Lays out every Ghostty window in a grid on one monitor, in a single step, so several Claude Code sessions are visible at once. Window managers move the focused window; this takes all of them. Requires macOS with Ghostty.",
+      "category": "productivity",
+      "keywords": ["command", "windows", "tiling", "ghostty", "macos"],
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/ventanas",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/ventanas"
+    },
+    {
       "name": "guard",
       "description": "The safety net: blocks destructive commands, reads of secret-bearing files, force pushes, and malicious or CVE-affected packages before Claude runs them. Fails closed — if the hook breaks, nothing gets through.",
       "category": "security",

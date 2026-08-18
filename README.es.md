@@ -45,6 +45,7 @@ claude plugin install inicio@claukit --scope user
 | **inbox** | comando | productivity | `/inbox` | Una ventana aparte donde dictas tareas de *cualquier* proyecto con el nombre delante. Cada una cae en el backlog que le toca. |
 | **figma-cuentas** | comando | design | `/figma-cuenta` | Con varias cuentas de Figma conectadas, dice cuál está activa y fija la correcta. Casi todos los "no edit access" son eso. |
 | **voz** | comando | productivity | `/voz` | Dictado por voz con Whisper en local, en un panel de la terminal. |
+| **ventanas** | comando | productivity | `/ventanas` | Reparte todas las ventanas de Ghostty en cuadrícula en un monitor. |
 | **guard** | hook | security | — (se dispara solo) | La red de seguridad. Bloquea comandos destructivos, lectura de ficheros con secretos, `push --force` y paquetes maliciosos o con CVE conocido, antes de que se ejecuten. Falla cerrado. Ver [su README](plugins/guard/README.md). |
 
 ### Nombres cortos
@@ -103,7 +104,7 @@ Conviene saberlo antes de instalar nada:
 
 - **Todo el kit**: Claude Code. Los scripts son bash/zsh (macOS y Linux).
 - **`guard`**: `python3` y `jq`. Sin dependencias más allá de la librería estándar.
-- **`inbox` y `voz`**: macOS con [Ghostty](https://ghostty.org) — abren pestañas y paneles
+- **`inbox`, `voz` y `ventanas`**: macOS con [Ghostty](https://ghostty.org) — abren pestañas y paneles
   con AppleScript, y la primera vez macOS pedirá permiso de Accesibilidad para la terminal.
   El resto de plugins no dependen de ningún terminal concreto.
 

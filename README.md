@@ -46,6 +46,7 @@ claude plugin install inicio@claukit --scope user
 | **inbox** | command | productivity | `/inbox` | A separate window where you dictate tasks for *any* project, name first. Each lands in the right backlog. |
 | **figma-cuentas** | command | design | `/figma-cuenta` | With several Figma accounts connected, tells you which is active and pins the right one. Almost every "no edit access" is this. |
 | **voz** | command | productivity | `/voz` | Voice dictation with Whisper running locally, in a terminal pane. |
+| **ventanas** | command | productivity | `/ventanas` | Lays out every Ghostty window in a grid on one monitor. |
 | **guard** | hook | security | — (runs on its own) | The safety net. Blocks destructive commands, reads of secret-bearing files, `push --force`, and malicious or CVE-affected packages before they run. Fails closed. See [its README](plugins/guard/README.md). |
 
 ### Short names
@@ -105,7 +106,7 @@ Worth knowing before installing anything:
 
 - **Whole kit**: Claude Code. Scripts are bash/zsh (macOS and Linux).
 - **`guard`**: `python3` and `jq`. No dependencies beyond the standard library.
-- **`inbox` and `voz`**: macOS with [Ghostty](https://ghostty.org) — they open tabs and
+- **`inbox`, `voz` and `ventanas`**: macOS with [Ghostty](https://ghostty.org) — they open tabs and
   panes through AppleScript, and macOS will ask for Accessibility permission the first
   time. No other plugin depends on a particular terminal.
 
