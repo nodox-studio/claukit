@@ -49,6 +49,11 @@ sino **no perder el hilo entre sesiones**. Cada pieza se instala por separado.
      valide o corrija, y escribe el fichero con un bloque por proyecto (nombre,
      alias, ruta del backlog, ruta del repo de código). **Si dudas de una ruta,
      pregunta antes de escribirla.**
+   - **Ofrécele los atajos**: los comandos de plugin llevan siempre delante el nombre de
+     su plugin (`/sesiones:guarda`), porque lo impone Claude Code. Explícaselo en una
+     línea y pregúntale si quiere nombres cortos sin prefijo. Si dice que sí, **ejecuta
+     `/atajos`** y deja que ese comando haga su trabajo — no repliques aquí su lógica de
+     detección de conflictos.
    - Al terminar, dile en una línea qué has creado y dónde.
 
 Sé breve y concreto. Esto es una guía de entrada, no un manual: si quiere el detalle de

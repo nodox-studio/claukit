@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.3.1 — 2026-08-18
+
+### Fixed
+
+- **The rename no longer re-runs onboarding.** The welcome marker moved from
+  `.claude-kit-bienvenida` to `.claukit-bienvenida` in 0.2.0, so anyone who had already
+  been greeted got the introduction again after updating. The hook now migrates the old
+  marker and stays quiet.
+
+### Changed
+
+- Onboarding and `/kit setup` both mention shortcuts now. Plugin commands always carry
+  their plugin's name in front, and that is the first thing that grates when using the
+  kit — better to explain it and offer `/atajos` than to let people discover the prefix
+  on their own.
+
 ## 0.3.0 — 2026-08-18
 
 ### Added

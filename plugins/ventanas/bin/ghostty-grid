@@ -1,0 +1,409 @@
+#!/usr/bin/env osascript -l JavaScript
+
+// ghostty-grid — reparte las ventanas de Ghostty en cuadrícula sobre un monitor.
+// Sin estado en memoria: cada ejecución mira las ventanas que hay AHORA.
+// La rejilla elegida se recuerda en ~/.config/ghostty-grid/state.json, para que
+// --watch y las siguientes ejecuciones sigan usando la misma.
+
+ObjC.import('AppKit');
+
+const STATE_DIR = $.NSHomeDirectory().js + '/.config/ghostty-grid';
+const STATE_FILE = STATE_DIR + '/state.json';
+
+// --- Estado en disco -------------------------------------------------------
+function loadState() {
+  const s = $.NSString.stringWithContentsOfFileEncodingError(STATE_FILE, $.NSUTF8StringEncoding, null);
+  if (!s || !s.js) return null;
+  try { return JSON.parse(s.js); } catch (e) { return null; }
+}
+function saveState(st) {
+  $.NSFileManager.defaultManager.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(
+    STATE_DIR, true, $(), null);
+  $(JSON.stringify(st, null, 2)).writeToFileAtomicallyEncodingError(
+    STATE_FILE, true, $.NSUTF8StringEncoding, null);
+}
+
+// --- Pantallas -------------------------------------------------------------
+// NSScreen usa origen abajo-izquierda; Accesibilidad usa arriba-izquierda.
+function getScreens() {
+  const ns = $.NSScreen.screens;
+  const mainH = ns.objectAtIndex(0).frame.size.height;
+  const out = [];
+  for (let i = 0; i < ns.count; i++) {
+    const s = ns.objectAtIndex(i), f = s.visibleFrame;
+    out.push({
+      index: i, name: ObjC.unwrap(s.localizedName), builtIn: i === 0,
+      x: Math.round(f.origin.x), y: Math.round(mainH - (f.origin.y + f.size.height)),
+      w: Math.round(f.size.width), h: Math.round(f.size.height),
+    });
+  }
+  return out;
+}
+
+function pickScreen(screens, want) {
+  const d = String(want).toLowerCase();
+  if (/^\d+$/.test(d)) return screens[+d];
+  if (['external', 'externo', 'ext', 'segundo'].includes(d)) return screens.find(s => !s.builtIn) || screens[0];
+  if (['built-in', 'builtin', 'mac', 'interno', 'portatil', 'portátil', 'principal'].includes(d)) return screens[0];
+  return screens.find(s => s.name.toLowerCase().includes(d));
+}
+
+// --- Ventanas --------------------------------------------------------------
+// Guardamos el índice, no la referencia: Ghostty renombra las ventanas en
+// caliente (el spinner de Claude Code) y una referencia por nombre se rompe.
+function getWindows(proc, opt) {
+  const all = proc.windows();
+  const wins = [];
+  for (let i = 0; i < all.length; i++) {
+    let name = '', mini = false, sub = '', pos = null, size = null;
+    try { name = all[i].name() || ''; } catch (e) {}
+    try { mini = all[i].minimized(); } catch (e) {}
+    try { sub = all[i].subrole(); } catch (e) {}
+    if (mini || sub !== 'AXStandardWindow') continue;
+    if (opt.only && !name.toLowerCase().includes(opt.only)) continue;
+    try { pos = all[i].position(); size = all[i].size(); } catch (e) {}
+    // Al ordenar ignoramos el simbolito de estado del principio, o el grid se
+    // recolocaría entero cada vez que una sesión cambia de estado.
+    wins.push({ i, name, key: name.replace(/^[^\p{L}\p{N}]+/u, ''), pos, size });
+  }
+  if (opt.sort === 'name') wins.sort((a, b) => a.key.localeCompare(b.key, 'es'));
+  return wins;
+}
+
+
+// visibleFrame miente en los monitores secundarios: no resta la barra de menús
+// que macOS les pone (30 px en el Dell, 33 en el portátil por el notch). En vez
+// de adivinarla, la medimos: empujamos una ventana contra la esquina y vemos
+// dónde acaba de verdad. El resultado se cachea por pantalla en state.json.
+function probeInsets(proc, screen, win) {
+  try {
+    const ref = proc.windows[win.i];
+    const back = { pos: ref.position(), size: ref.size() };
+    ref.size = [420, 300];
+    ref.position = [screen.x, screen.y];
+    $.NSThread.sleepForTimeInterval(0.2);
+    const got = ref.position();
+    ref.size = back.size;
+    ref.position = back.pos;
+    return { left: Math.max(0, got[0] - screen.x), top: Math.max(0, got[1] - screen.y) };
+  } catch (e) { return { left: 0, top: 0 }; }
+}
+
+function usableArea(screen, insets, opt) {
+  const m = opt.margin, ins = insets || { left: 0, top: 0 };
+  return {
+    x: screen.x + ins.left + m, y: screen.y + ins.top + m,
+    w: screen.w - ins.left - m * 2, h: screen.h - ins.top - m * 2,
+  };
+}
+
+// --- Rejilla ---------------------------------------------------------------
+function gridFor(n, screen, opt) {
+  let cols = opt.cols, rows = opt.rows;
+  if (!cols && !rows) {
+    // Auto: columnas algo más generosas, que un terminal ancho se lee mejor.
+    cols = Math.max(1, Math.min(Math.ceil(Math.sqrt(n * (screen.w / screen.h) / 1.4)), n));
+    rows = Math.ceil(n / cols);
+  } else if (cols && !rows) rows = Math.ceil(n / cols);
+  else if (!cols && rows) cols = Math.ceil(n / rows);
+  return { cols, rows };
+}
+
+// Devuelve [{i, x, y, w, h}] — la posición que le toca a cada ventana.
+// Por defecto repartimos las ventanas entre las filas de forma equilibrada
+// (7 en 3 filas → 3/2/2), que llenar arriba y dejar una sola abajo estirada a
+// lo ancho de la pantalla queda fatal. Con --align se respeta la rejilla exacta.
+function rowCounts(n, cols, rows, align) {
+  const counts = [];
+  if (align) {
+    for (let r = 0; r < rows; r++) {
+      const left = n - r * cols;
+      if (left <= 0) break;
+      counts.push(Math.min(cols, left));
+    }
+  } else {
+    const base = Math.floor(n / rows), extra = n % rows;
+    for (let r = 0; r < rows; r++) {
+      const c = base + (r < extra ? 1 : 0);
+      if (c > 0) counts.push(c);
+    }
+  }
+  return counts;
+}
+
+function layout(wins, area, cols, rows, opt) {
+  const n = wins.length, gap = opt.gap;
+  const counts = rowCounts(n, cols, rows, opt.align);
+  const usedRows = counts.length;
+  const cellH = Math.floor((area.h - gap * (usedRows - 1)) / usedRows);
+  const plan = [];
+  let k = 0;
+  for (let r = 0; r < usedRows; r++) {
+    const inRow = counts[r];
+    // Con --align las columnas quedan alineadas aunque sobre hueco al final.
+    const spread = opt.align ? cols : inRow;
+    const cellW = Math.floor((area.w - gap * (spread - 1)) / spread);
+    for (let c = 0; c < inRow; c++) {
+      const w = wins[k++];
+      plan.push({ i: w.i, key: w.key, name: w.name, cur: w.pos, curSize: w.size,
+                  x: area.x + c * (cellW + gap), y: area.y + r * (cellH + gap), w: cellW, h: cellH });
+    }
+  }
+  return plan;
+}
+
+const TOL = 4;
+function fits(pos, size, p) {
+  return pos && size &&
+    Math.abs(pos[0] - p.x) <= TOL && Math.abs(pos[1] - p.y) <= TOL &&
+    Math.abs(size[0] - p.w) <= TOL && Math.abs(size[1] - p.h) <= TOL;
+}
+
+// Ghostty cancela un resize si le llega otra orden encima y tarda un poco en
+// asentarse, así que vamos por rondas: mandamos todo, esperamos, comprobamos
+// de verdad y solo reintentamos lo que falte.
+function apply(proc, plan, opt) {
+  let pending = plan.slice();
+  for (let round = 0; round < 3 && pending.length; round++) {
+    for (const p of pending) {
+      try {
+        const ref = proc.windows[p.i];
+        ref.size = [p.w, p.h];
+        ref.position = [p.x, p.y];
+        ref.size = [p.w, p.h];
+      } catch (e) {}
+    }
+    $.NSThread.sleepForTimeInterval(0.25);
+    // Releemos y remapeamos por título: el z-order (y con él los índices) puede
+    // haberse movido mientras colocábamos.
+    const now = {};
+    for (const w of getWindows(proc, opt)) now[w.key] = w;
+    pending = pending.filter(p => {
+      const c = now[p.key];
+      if (!c) return false;
+      p.i = c.i;
+      return !fits(c.pos, c.size, p);
+    });
+  }
+  return { placed: plan.length - pending.length, failed: pending.map(p => p.key || p.name) };
+}
+
+// ¿Está ya todo en su sitio? (tolerancia de unos pocos px)
+function isSettled(plan, skip) {
+  return plan.every(p => skip.has(p.key) || fits(p.cur, p.curSize, p));
+}
+
+function getProc(se, appName) {
+  const p = se.applicationProcesses.byName(appName);
+  p.name();
+  return p;
+}
+
+function run(argv) {
+  const app = Application.currentApplication();
+  app.includeStandardAdditions = true;
+  const sleep = (s) => $.NSThread.sleepForTimeInterval(s);
+
+  const saved = loadState() || {};
+  const opt = {
+    cols: 0, rows: 0,
+    gap: saved.gap != null ? saved.gap : 8,
+    margin: saved.margin != null ? saved.margin : 0,
+    display: saved.display || 'external',
+    align: !!saved.align,
+    sort: 'name', only: '', app: 'Ghostty',
+    front: true, list: false, watch: false, pick: false, interval: 2, recalibrate: false,
+  };
+  let gridGiven = false;
+
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const next = () => argv[++i];
+    if (a === '--list' || a === '-l') opt.list = true;
+    else if (a === '--watch' || a === '-w') opt.watch = true;
+    else if (a === '--pick' || a === '-p') opt.pick = true;
+    else if (a === '--align') opt.align = true;
+    else if (a === '--no-align') opt.align = false;
+    else if (a === '--no-front') opt.front = false;
+    else if (a === '--interval') opt.interval = Math.max(1, parseInt(next(), 10) || 2);
+    else if (a === '--display' || a === '-d') opt.display = next();
+    else if (a === '--gap') opt.gap = parseInt(next(), 10);
+    else if (a === '--margin') opt.margin = parseInt(next(), 10);
+    else if (a === '--sort') opt.sort = next();
+    else if (a === '--only') opt.only = next().toLowerCase();
+    else if (a === '--app') opt.app = next();
+    else if (a === '--auto') { opt.cols = 0; opt.rows = 0; gridGiven = true; }
+    else if (a === '--recalibrate') opt.recalibrate = true;
+    else if (a === '--help' || a === '-h') return help();
+    else if (/^\d+x\d+$/i.test(a)) { const [c, r] = a.toLowerCase().split('x'); opt.cols = +c; opt.rows = +r; gridGiven = true; }
+    else if (/^\d+$/.test(a)) { opt.cols = +a; opt.rows = 0; gridGiven = true; }
+    else return `No entiendo el argumento "${a}". Prueba: ghostty-grid --help`;
+  }
+  // Sin rejilla en la línea de órdenes, se hereda la última que usaste.
+  if (!gridGiven && saved.cols != null) { opt.cols = saved.cols; opt.rows = saved.rows; }
+
+  const se = Application('System Events');
+  let proc;
+  try { proc = getProc(se, opt.app); }
+  catch (e) { return `No encuentro la app "${opt.app}". ¿Está abierta?`; }
+
+  const screens = getScreens();
+  const screen = pickScreen(screens, opt.display);
+  if (!screen) return `No encuentro la pantalla "${opt.display}". Mira: ghostty-grid --list`;
+
+  // Área útil real de esta pantalla (medida una vez y cacheada).
+  const allInsets = saved.insets || {};
+  let insets = allInsets[screen.name];
+  if (!insets || opt.recalibrate) {
+    const probeWins = getWindows(proc, opt);
+    insets = probeWins.length ? probeInsets(proc, screen, probeWins[0]) : { left: 0, top: 0 };
+    allInsets[screen.name] = insets;
+  }
+  let area = usableArea(screen, insets, opt);
+
+  // --- --list --------------------------------------------------------------
+  if (opt.list) {
+    const wins = getWindows(proc, opt);
+    const l = ['Pantallas:'];
+    screens.forEach(s => l.push(`  [${s.index}] ${s.name}${s.builtIn ? ' (principal)' : ''} — ${s.w}×${s.h} en (${s.x},${s.y})`));
+    l.push(`Ventanas de ${opt.app} (${wins.length}):`);
+    wins.forEach((w, i) => l.push(`  ${i + 1}. ${w.name}`));
+    const g = gridFor(wins.length || 1, area, opt);
+    l.push(`Área útil medida: ${area.w}×${area.h} en (${area.x},${area.y})  [barra de menús: ${insets.top}px]`);
+    l.push(`Rejilla que se aplicaría: ${g.cols}×${g.rows} en ${screen.name}`);
+    l.push(`Estado guardado: ${STATE_FILE}`);
+    return l.join('\n');
+  }
+
+  // --- --pick: elegir la rejilla en un diálogo, sin teclear nada -----------
+  if (opt.pick) {
+    const wins = getWindows(proc, opt);
+    if (!wins.length) return `No hay ventanas de ${opt.app} que repartir.`;
+    const n = wins.length;
+    const items = [], meta = [];
+    const auto = gridFor(n, area, { cols: 0, rows: 0 });
+    items.push(`Automático  (ahora: ${auto.cols} × ${auto.rows})`);
+    meta.push({ cols: 0, rows: 0 });
+    const seen = {};
+    for (let c = 1; c <= Math.min(n, 6); c++) {
+      const r = Math.ceil(n / c);
+      const tag = `${c}x${r}`;
+      if (seen[tag]) continue;
+      seen[tag] = true;
+      const cw = Math.floor((area.w - opt.gap * (c - 1)) / c);
+      const ch = Math.floor((area.h - opt.gap * (r - 1)) / r);
+      items.push(`${c} × ${r}   →   ${cw} × ${ch} px por ventana`);
+      meta.push({ cols: c, rows: r });
+    }
+    let chosen;
+    const dialogHost = Application('System Events');
+    dialogHost.includeStandardAdditions = true;
+    try {
+      dialogHost.activate();
+      chosen = dialogHost.chooseFromList(items, {
+        withPrompt: `${n} ventanas de ${opt.app} en ${screen.name}. ¿Qué rejilla?`,
+        defaultItems: [items[0]], okButtonName: 'Aplicar', cancelButtonName: 'Dejarlo',
+      });
+    } catch (e) { return `No he podido abrir el diálogo: ${e.message}`; }
+    if (chosen === false || !chosen.length) return 'Cancelado.';
+    const m = meta[items.indexOf(chosen[0])];
+    opt.cols = m.cols; opt.rows = m.rows;
+  }
+
+  const persist = () => saveState({
+    cols: opt.cols, rows: opt.rows, display: opt.display,
+    gap: opt.gap, margin: opt.margin, align: opt.align, insets: allInsets,
+  });
+
+  // --- Una pasada ----------------------------------------------------------
+  const once = (silent) => {
+    const wins = getWindows(proc, opt);
+    if (!wins.length) return null;
+    const g = gridFor(wins.length, area, opt);
+    if (wins.length > g.cols * g.rows) {
+      return { msg: `Tienes ${wins.length} ventanas y el grid ${g.cols}×${g.rows} solo da para ${g.cols * g.rows}. Amplíalo o usa --only.`, over: true };
+    }
+    const plan = layout(wins, area, g.cols, g.rows, opt);
+    const res = apply(proc, plan, opt);
+    if (opt.front && !silent) { try { Application(opt.app).activate(); } catch (e) {} }
+    const shape = rowCounts(wins.length, g.cols, g.rows, opt.align).join('/');
+    let msg = `${res.placed} ventanas en ${g.cols}×${g.rows} (${shape}) sobre ${screen.name} (celda ${plan[0].w}×${plan[0].h}).`;
+    if (res.failed.length) msg += ` No he podido mover ${res.failed.length}: ${res.failed.join(', ')}`;
+    return { msg, failed: res.failed, n: wins.length };
+  };
+
+  // --- --watch: vigila y recoloca solo cuando hace falta -------------------
+  if (opt.watch) {
+    persist();
+    console.log(`Vigilando ${opt.app} en ${screen.name} cada ${opt.interval}s. Ctrl+C para parar.`);
+    let skip = new Set(), lastN = -1, lastKey = '';
+    while (true) {
+      try {
+        // Releemos el estado: así un `ghostty-grid 3x3` en otra ventana cambia
+        // la rejilla del vigilante sin tener que reiniciarlo.
+        const st = loadState();
+        if (st) {
+          const k = JSON.stringify(st);
+          if (k !== lastKey) { lastKey = k; skip = new Set(); }
+          opt.cols = st.cols; opt.rows = st.rows; opt.gap = st.gap;
+          opt.margin = st.margin; opt.align = st.align;
+          area = usableArea(screen, insets, opt);
+        }
+        try { proc = getProc(se, opt.app); } catch (e) { sleep(opt.interval); continue; }
+
+        const wins = getWindows(proc, opt);
+        if (!wins.length) { lastN = 0; sleep(opt.interval); continue; }
+        if (wins.length !== lastN) { skip = new Set(); lastN = wins.length; }
+
+        const g = gridFor(wins.length, area, opt);
+        if (wins.length > g.cols * g.rows) { sleep(opt.interval); continue; }
+        const plan = layout(wins, area, g.cols, g.rows, opt);
+
+        if (!isSettled(plan, skip)) {
+          const res = apply(proc, plan, opt);
+          // Lo que no se deja mover (pantalla completa nativa) se ignora hasta
+          // el próximo cambio, o el vigilante lo reintentaría en cada vuelta.
+          res.failed.forEach(k => skip.add(k));
+          const after = layout(getWindows(proc, opt), area, g.cols, g.rows, opt);
+          after.forEach(p => { if (!isSettled([p], skip)) skip.add(p.key); });
+          console.log(`recolocadas ${res.placed} en ${g.cols}×${g.rows}`);
+        }
+      } catch (e) { /* la app se cerró o AX falló: reintentamos en la siguiente vuelta */ }
+      sleep(opt.interval);
+    }
+  }
+
+  const r = once(false);
+  if (!r) return `No hay ventanas de ${opt.app} que repartir.`;
+  if (!r.over) persist();
+  return r.msg;
+}
+
+function help() {
+  return [
+    'ghostty-grid — reparte las ventanas de Ghostty en cuadrícula sobre un monitor.',
+    '',
+    '  ghostty-grid              aplica la última rejilla que usaste',
+    '  ghostty-grid 3x3          3 columnas × 3 filas (y la recuerda)',
+    '  ghostty-grid 3            3 columnas, filas las que hagan falta',
+    '  ghostty-grid --auto       vuelve a la rejilla automática',
+    '  ghostty-grid --pick       elegir la rejilla en un diálogo, sin teclear',
+    '  ghostty-grid --watch      vigila y recoloca solo al abrir/cerrar ventanas',
+    '  ghostty-grid --list       pantallas, ventanas y rejilla que se aplicaría',
+    '',
+    'Opciones:',
+    '  -d, --display <mac|externo|0|1|nombre>   dónde (por defecto: el externo)',
+    '      --only <texto>       solo ventanas con ese texto en el título',
+    '      --gap <px>           hueco entre ventanas (8)',
+    '      --margin <px>        margen contra el borde (0)',
+    '      --align / --no-align rejilla exacta vs reparto equilibrado por filas',
+    '      --no-front           no traer las ventanas al frente al terminar',
+    '      --interval <s>       cada cuánto mira el --watch (2)',
+    '      --recalibrate        vuelve a medir el área útil del monitor',
+    '      --sort name|stacking orden de reparto (name)',
+    '      --app <nombre>       otra app que no sea Ghostty',
+    '',
+    'La rejilla, el monitor y los huecos se recuerdan en:',
+    '  ~/.config/ghostty-grid/state.json',
+  ].join('\n');
+}

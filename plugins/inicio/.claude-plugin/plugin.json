@@ -1,6 +1,6 @@
 {
   "name": "inicio",
   "description": "Guía de entrada a ClauKit: qué hace cada pieza, cuál te conviene, configuración inicial guiada y atajos cortos sin prefijo",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
 }
