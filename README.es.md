@@ -39,13 +39,24 @@ claude plugin install inicio@claukit --scope user
 
 | Plugin | Tipo | Categoría | Entradas | Para qué sirve |
 |---|---|---|---|---|
-| **inicio** | comando + hook | productivity | `/kit` | La guía: qué hace cada pieza y configuración inicial guiada. Se presenta solo la primera vez que arrancas una sesión. |
+| **inicio** | comando + hook | productivity | `/kit` `/atajos` | La guía: qué hace cada pieza y configuración inicial guiada. Se presenta solo la primera vez que arrancas una sesión. |
 | **backlog** | comando | productivity | `/task` `/backlog` | `/task` apunta una tarea sin cortarte lo que estás haciendo. `/backlog` la revisa contigo, la coloca en su sitio y borra lo que ya está hecho. |
 | **sesiones** | comando | productivity | `/guarda` `/retomar` | `/guarda` escribe el estado de la sesión y deja un prompt de arranque. `/retomar` lo recupera días después, te pregunta las decisiones que quedaron abiertas y sigue. |
 | **inbox** | comando | productivity | `/inbox` | Una ventana aparte donde dictas tareas de *cualquier* proyecto con el nombre delante. Cada una cae en el backlog que le toca. |
 | **figma-cuentas** | comando | design | `/figma-cuenta` | Con varias cuentas de Figma conectadas, dice cuál está activa y fija la correcta. Casi todos los "no edit access" son eso. |
 | **voz** | comando | productivity | `/voz` | Dictado por voz con Whisper en local, en un panel de la terminal. |
 | **guard** | hook | security | — (se dispara solo) | La red de seguridad. Bloquea comandos destructivos, lectura de ficheros con secretos, `push --force` y paquetes maliciosos o con CVE conocido, antes de que se ejecuten. Falla cerrado. Ver [su README](plugins/guard/README.md). |
+
+### Nombres cortos
+
+Claude Code **siempre** antepone el nombre del plugin a sus comandos: `/sesiones:guarda`, no
+`/guarda`. No hay forma de desactivarlo, y teclear ese prefijo diez veces al día cansa.
+
+Con **`/atajos`** se crean atajos sin prefijo en `~/.claude/commands/`: ficheros de dos
+líneas que delegan en la skill del plugin. No duplican lógica, los dos nombres siguen
+valiendo y aparecen sin reiniciar. Antes de escribir nada comprueba cada nombre contra tus
+comandos, los otros plugins instalados y los nativos de Claude Code — un atajo que pise
+`/voice` o `/resume` te deja sin el nativo.
 
 Los tipos usan el vocabulario habitual: un **comando** lo invocas tú (`/algo`), un **hook**
 se dispara solo ante un evento del host, una **skill** es una capacidad que el modelo decide

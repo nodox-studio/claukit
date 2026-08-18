@@ -9,9 +9,9 @@
   "plugins": [
     {
       "name": "inicio",
-      "description": "Start here: explains what each piece of the kit does, recommends which ones to install for the way you work, and walks you through the initial setup by asking how you organise your projects.",
+      "description": "Start here: explains what each piece of the kit does, recommends which ones to install for the way you work, walks you through the initial setup, and creates short prefix-free shortcuts for the kit's commands.",
       "category": "productivity",
-      "keywords": ["command", "hook", "onboarding", "setup", "guide"],
+      "keywords": ["command", "hook", "onboarding", "setup", "guide", "shortcuts"],
       "author": {
         "name": "Nodox Studio"
       },

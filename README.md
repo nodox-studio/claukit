@@ -40,13 +40,25 @@ claude plugin install inicio@claukit --scope user
 
 | Plugin | Type | Category | Entry points | What it does |
 |---|---|---|---|---|
-| **inicio** | command + hook | productivity | `/kit` | The guide: what each piece does, plus a guided first-run setup. Introduces itself once, on your first session. |
+| **inicio** | command + hook | productivity | `/kit` `/atajos` | The guide: what each piece does, plus a guided first-run setup. Introduces itself once, on your first session. |
 | **backlog** | command | productivity | `/task` `/backlog` | `/task` files a task without derailing what you're doing. `/backlog` reviews it with you, routes it, and clears what's done. |
 | **sesiones** | command | productivity | `/guarda` `/retomar` | `/guarda` writes the session state and leaves a startup prompt. `/retomar` picks it up days later, asks you the decisions left open, and continues. |
 | **inbox** | command | productivity | `/inbox` | A separate window where you dictate tasks for *any* project, name first. Each lands in the right backlog. |
 | **figma-cuentas** | command | design | `/figma-cuenta` | With several Figma accounts connected, tells you which is active and pins the right one. Almost every "no edit access" is this. |
 | **voz** | command | productivity | `/voz` | Voice dictation with Whisper running locally, in a terminal pane. |
 | **guard** | hook | security | — (runs on its own) | The safety net. Blocks destructive commands, reads of secret-bearing files, `push --force`, and malicious or CVE-affected packages before they run. Fails closed. See [its README](plugins/guard/README.md). |
+
+### Short names
+
+Claude Code **always** namespaces plugin commands as `plugin:command` — `/sesiones:guarda`,
+not `/guarda`. There is no flag to turn it off, and typing that prefix a dozen times a day
+gets old fast.
+
+Run **`/atajos`** and it writes prefix-free shortcuts into `~/.claude/commands/`, each one a
+two-line file that delegates to the plugin skill. No logic duplicated, both names keep
+working, no restart needed. It checks every name against your existing commands, the other
+installed plugins, and Claude Code's built-ins first — a shortcut that shadows `/voice` or
+`/resume` would take the built-in away from you.
 
 Types follow the usual vocabulary: a **command** is invoked by you (`/something`), a **hook**
 fires on a host event without being asked, a **skill** is a capability the model reaches for

@@ -3,6 +3,24 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.3.0 — 2026-08-18
+
+### Added
+
+- **`/atajos`** — short, prefix-free names for the kit's commands. Claude Code always
+  namespaces plugin commands as `plugin:command` and offers no way to turn it off, so
+  `/sesiones:guarda` is the only way in. Worse, sibling commands sit next to each other in
+  the picker with the distinguishing part at the end, and people pick the wrong one.
+  `/atajos` writes two-line personal commands in `~/.claude/commands/` that **delegate** to
+  the plugin skill: no logic duplicated, both names keep working, no restart needed.
+
+  Before writing anything it reports what each name would collide with — your own commands
+  and the other installed plugins — and checks Claude Code's built-ins against the live
+  session, since those can't be listed from disk. A shortcut shadowing `/voice` or
+  `/resume` would take the built-in away from the user, so it proposes an alternative
+  instead of writing it anyway. It never overwrites a command it didn't create without
+  asking.
+
 ## 0.2.0 — 2026-08-17
 
 **The kit is now called ClauKit**, and it absorbs the security hooks that lived in a
