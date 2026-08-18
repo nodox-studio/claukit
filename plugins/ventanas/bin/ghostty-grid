@@ -213,6 +213,7 @@ function run(argv) {
     align: !!saved.align,
     sort: 'name', only: '', app: 'Ghostty',
     front: true, list: false, watch: false, pick: false, interval: 2, recalibrate: false,
+    pause: null, status: false,
   };
   let gridGiven = false;
 
@@ -234,6 +235,10 @@ function run(argv) {
     else if (a === '--app') opt.app = next();
     else if (a === '--auto') { opt.cols = 0; opt.rows = 0; gridGiven = true; }
     else if (a === '--recalibrate') opt.recalibrate = true;
+    else if (a === '--pause') opt.pause = true;
+    else if (a === '--resume') opt.resume = true;
+    else if (a === '--toggle') opt.pause = 'toggle';
+    else if (a === '--status') opt.status = true;
     else if (a === '--help' || a === '-h') return help();
     else if (/^\d+x\d+$/i.test(a)) { const [c, r] = a.toLowerCase().split('x'); opt.cols = +c; opt.rows = +r; gridGiven = true; }
     else if (/^\d+$/.test(a)) { opt.cols = +a; opt.rows = 0; gridGiven = true; }
@@ -241,6 +246,22 @@ function run(argv) {
   }
   // Sin rejilla en la línea de órdenes, se hereda la última que usaste.
   if (!gridGiven && saved.cols != null) { opt.cols = saved.cols; opt.rows = saved.rows; }
+
+  // Pausa: un interruptor para el vigilante, que si no te devuelve a su celda
+  // cualquier ventana que muevas a mano.
+  if (opt.pause !== null || opt.resume) {
+    const st = loadState() || {};
+    st.paused = opt.pause === 'toggle' ? !st.paused : (opt.resume ? false : true);
+    saveState(st);
+    return st.paused
+      ? 'Pausado. El vigilante deja de recolocar hasta `ghostty-grid --resume`.'
+      : 'Reanudado. El vigilante vuelve a mantener la rejilla.';
+  }
+  if (opt.status) {
+    const st = loadState() || {};
+    return `Rejilla: ${st.cols || 'auto'}×${st.rows || 'auto'} en ${st.display || 'external'}` +
+           ` · vigilante: ${st.paused ? 'PAUSADO' : 'activo'}`;
+  }
 
   const se = Application('System Events');
   let proc;
@@ -313,6 +334,7 @@ function run(argv) {
   const persist = () => saveState({
     cols: opt.cols, rows: opt.rows, display: opt.display,
     gap: opt.gap, margin: opt.margin, align: opt.align, insets: allInsets,
+    paused: (loadState() || {}).paused || false,
   });
 
   // --- Una pasada ----------------------------------------------------------
@@ -342,6 +364,7 @@ function run(argv) {
         // Releemos el estado: así un `ghostty-grid 3x3` en otra ventana cambia
         // la rejilla del vigilante sin tener que reiniciarlo.
         const st = loadState();
+        if (st && st.paused) { sleep(opt.interval); continue; }
         if (st) {
           const k = JSON.stringify(st);
           if (k !== lastKey) { lastKey = k; skip = new Set(); }
@@ -390,6 +413,8 @@ function help() {
     '  ghostty-grid --pick       elegir la rejilla en un diálogo, sin teclear',
     '  ghostty-grid --watch      vigila y recoloca solo al abrir/cerrar ventanas',
     '  ghostty-grid --list       pantallas, ventanas y rejilla que se aplicaría',
+    '  ghostty-grid --pause      el vigilante deja de recolocar (--resume, --toggle)',
+    '  ghostty-grid --status     rejilla actual y si el vigilante está pausado',
     '',
     'Opciones:',
     '  -d, --display <mac|externo|0|1|nombre>   dónde (por defecto: el externo)',

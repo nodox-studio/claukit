@@ -15,8 +15,19 @@ All notable changes to this project are documented here. Format follows
 
   Ships `ghostty-grid`, a dependency-free JXA script installed into `~/.local/bin` on first
   run, so it also works from a terminal and from a keyboard shortcut with no Claude session
-  open. `--watch` re-tiles on its own when windows open, close, or get dragged, and is
+  open. `ghostty-grid-watch start` keeps the grid maintained as windows open, close, and get
+  dragged; `--pause` / `--resume` suspend it when you want a window left alone. The watcher is
   deliberately blocked from `/ventanas` — it never returns and would hang the session.
+
+  The watcher re-reads the display configuration on every pass and follows a change of target
+  screen made while it runs. Resolving the monitor once at startup is not enough: unplug the
+  external display and it keeps placing windows at coordinates that no longer exist, which
+  macOS clamps into a pile at the edge of the remaining screen.
+
+  **The watcher cannot run from a LaunchAgent.** A process started by launchd does not inherit
+  Accessibility permission and, instead of failing, hangs on the first call with no error, no
+  dialog and no log line: the agent reports as running and never does anything. It has to
+  inherit the permission from a terminal, so it is started from the shell and is a singleton.
 
   Three things this had to work around, documented because they are not obvious:
 

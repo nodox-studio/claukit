@@ -9,18 +9,18 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
-SRC="$(cd "$(dirname "$0")/.." && pwd)/bin/ghostty-grid"
+BIN_DIR="$(cd "$(dirname "$0")/.." && pwd)/bin"
 DEST_DIR="$HOME/.local/bin"
-DEST="$DEST_DIR/ghostty-grid"
 
-[ -f "$SRC" ] || { echo "ERROR: no encuentro $SRC"; exit 1; }
-
-mkdir -p "$DEST_DIR"
-if ! cmp -s "$SRC" "$DEST"; then
-  cp "$SRC" "$DEST"
-  chmod +x "$DEST"
-  echo "ghostty-grid instalado en $DEST"
-fi
+mkdir -p "$DEST_DIR" "$HOME/.config/ghostty-grid"
+for f in ghostty-grid ghostty-grid-watch; do
+  [ -f "$BIN_DIR/$f" ] || { echo "ERROR: no encuentro $BIN_DIR/$f"; exit 1; }
+  if ! cmp -s "$BIN_DIR/$f" "$DEST_DIR/$f"; then
+    cp "$BIN_DIR/$f" "$DEST_DIR/$f"
+    chmod +x "$DEST_DIR/$f"
+    echo "$f instalado en $DEST_DIR/$f"
+  fi
+done
 
 case ":$PATH:" in
   *":$DEST_DIR:"*) ;;

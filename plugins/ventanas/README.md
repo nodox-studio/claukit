@@ -29,13 +29,14 @@ a JXA script run by `osascript`, which ships with macOS.
 | `/ventanas 3x3` | command | An explicit grid — and remembers it |
 | `/ventanas --pick` | command | Native dialog listing every grid with the resulting window size |
 | `/ventanas --list` | command | Screens, windows, and the grid that would be applied |
-| `ghostty-grid --watch` | terminal | Watches and re-tiles on its own when you open, close, or drag a window |
+| `ghostty-grid-watch start` | terminal | Keeps the grid: re-tiles on its own when you open, close, or drag a window |
+| `ghostty-grid --pause` | terminal | Suspends the watcher so you can move a window and have it stay put (`--resume`, `--toggle`) |
 
 `--watch` is deliberately **not** available through `/ventanas`: it never returns, and would
 leave the Claude session hanging. Run it from a terminal, or load the LaunchAgent.
 
 Other flags: `--auto`, `--align` / `--no-align`, `--only <text>`, `--display mac|external`,
-`--gap`, `--margin`, `--interval`, `--recalibrate`, `--app <name>`.
+`--gap`, `--margin`, `--interval`, `--recalibrate`, `--status`, `--app <name>`.
 
 ## How it decides
 
@@ -47,6 +48,21 @@ with a lone window stretched across the full width. `--align` keeps the exact gr
 
 They are sorted by title, ignoring the status symbol Claude Code puts in front. Without that,
 every session changing state would reshuffle the whole grid.
+
+## Monitors coming and going
+
+The watcher re-reads the display configuration on every pass. Unplug the external monitor and
+it falls back to the built-in one, measures that screen's insets, and re-tiles there; plug it
+back in and everything returns. Changing the target with `-d mac` while it runs is picked up
+the same way.
+
+The failure mode this avoids is ugly: a watcher that resolved its monitor once at startup
+keeps placing windows at coordinates that no longer exist, and macOS clamps them all into a
+pile at the edge of the remaining screen.
+
+While a change is being applied there is a window of one poll interval where a manual command
+and the watcher overlap, and the manual one may report windows it could not move. State is
+written before any window is touched, so both converge within a couple of seconds.
 
 ## State
 
@@ -64,15 +80,29 @@ prompt Rectangle or VoiceOver trigger). It makes **no network requests** whatsoe
 
 ```sh
 ghostty-grid 3x3                      # from any terminal
-ghostty-grid --watch &                # keep it tiled in the background
+ghostty-grid-watch start              # keep the grid maintained
+ghostty-grid-watch status|stop        # check on it, stop it
+ghostty-grid --pause                  # move a window and have it stay put
 ```
 
 For a keyboard shortcut, add a *Run shell script* action in Shortcuts.app pointing at
 `$HOME/.local/bin/ghostty-grid` and bind a key to it. Global shortcuts cannot be created from
 a script, so this step is manual.
 
-To keep `--watch` running across reboots, there is a LaunchAgent template in
-[`scripts/com.nodox.ghostty-grid.plist`](scripts/com.nodox.ghostty-grid.plist).
+To start the watcher with every terminal, add this to your `~/.zshrc`. The script is a
+singleton, so opening seven windows does not start seven watchers:
+
+```sh
+[ -x "$HOME/.local/bin/ghostty-grid-watch" ] && "$HOME/.local/bin/ghostty-grid-watch" start --quiet
+```
+
+### Why not a LaunchAgent
+
+That was the obvious answer and it does not work. A process started by launchd **does not
+inherit Accessibility permission**, and rather than failing it hangs on the first call —
+no error, no dialog, no log line. The agent shows as running and simply never does anything.
+The permission has to be inherited from the terminal, which is why the watcher is started
+from the shell.
 
 ## For the LLM
 
