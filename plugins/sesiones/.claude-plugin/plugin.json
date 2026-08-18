@@ -1,9 +1,0 @@
-{
-  "name": "sesiones",
-  "description": "Guardar y recuperar el contexto de una sesión de trabajo: /guarda y /retomar",
-  "version": "0.2.0",
-  "author": {
-    "name": "Nodox Studio",
-    "email": "somos@nodox.studio"
-  }
-}

@@ -1,45 +1,48 @@
 ---
-description: Apunta una tarea en el backlog del proyecto actual sin interrumpir lo que estás haciendo
-argument-hint: <la tarea>
-allowed-tools: Bash(bash "${CLAUDE_PLUGIN_ROOT}/scripts/proyecto.sh":*), Bash(cat:*), Write
+description: ✍️ NOTE a task into the current project's backlog without derailing what you're doing
+argument-hint: <the task>
+allowed-tools: Bash(bash "${CLAUDE_PLUGIN_ROOT}/scripts/project.sh":*), Bash(cat:*), Write
 ---
-!`bash "${CLAUDE_PLUGIN_ROOT}/scripts/proyecto.sh" --crear`
+!`bash "${CLAUDE_PLUGIN_ROOT}/scripts/project.sh" --create`
 
-Tarea dictada: **$ARGUMENTS**
+Dictated task: **$ARGUMENTS**
 
-Arriba tienes la ruta del backlog de este proyecto. Apunta ahí la tarea:
+Write everything below in the language printed as `OUTPUT_LANGUAGE` above. If it says
+`en`, write in English.
 
-1. Si el bloque dice `SIN_PROYECTO`, este directorio no está dentro de ningún proyecto.
-   Pregunta al usuario en UNA línea dónde quiere el backlog, créalo ahí y sigue. No te
-   inventes una ruta ni la dejes caer en el home.
+Above is this project's backlog path. File the task there:
 
-2. Escribe la tarea al final del fichero `BACKLOG`, con este formato:
+1. If the block says `NO_PROJECT`, this directory isn't inside any project. Ask the user in
+   ONE line where they want the backlog, create it there and carry on. Don't invent a path
+   and don't let it land in their home directory.
 
-   `- [ ] AAAA-MM-DD HH:MM — <la tarea>`
+2. Append the task to the `BACKLOG` file, in this format:
 
-   **Con append, nunca reescribiendo el fichero**: puede haber otra sesión de Claude
-   editando ese mismo backlog a la vez, y una reescritura se llevaría su trabajo por
-   delante. Usa un heredoc con el delimitador **entrecomillado**, que no expande nada:
+   `- [ ] YYYY-MM-DD HH:MM — <the task>`
+
+   **By appending, never by rewriting the file**: another Claude session may be editing that
+   same backlog right now, and a rewrite would wipe its work. Use a heredoc with a **quoted**
+   delimiter, which expands nothing:
 
    ```
-   cat >> "<ruta del backlog>" << 'FIN'
-   - [ ] 2026-01-31 09:15 — la tarea
-   FIN
+   cat >> "<backlog path>" << 'END'
+   - [ ] 2026-01-31 09:15 — the task
+   END
    ```
 
-   ⚠️ **Nunca metas el texto de la tarea directamente en una línea de shell** (ni en
-   `echo`, ni en `printf`, ni como argumento): si lleva comillas, `$` o backticks, se
-   ejecutaría lo que venga detrás. Dentro del heredoc entrecomillado es solo texto.
+   ⚠️ **Never put the task text directly on a shell line** (not in `echo`, not in `printf`,
+   not as an argument): if it contains quotes, `$` or backticks, whatever follows would be
+   executed. Inside a quoted heredoc it's just text.
 
-   Puedes redactar la frase para que se entienda sola dentro de un mes, pero sin inventar
-   alcance ni añadir tareas que el usuario no ha dicho.
+   You may reword it so it still makes sense a month from now, but don't invent scope or add
+   tasks the user didn't mention.
 
-3. **NO te pongas a hacer la tarea ahora**, aunque sea rápida: el sentido de este comando
-   es justamente no romper lo que se estaba haciendo.
+3. **Do NOT start doing the task now**, even if it's quick: the whole point of this command
+   is not breaking what was already in progress.
 
-4. Confirma en UNA sola línea: "📌 Anotado en el backlog: <resumen corto>".
+4. Confirm in ONE line: "📌 Noted in the backlog: <short summary>".
 
-5. **Retoma exactamente lo que estabas haciendo antes**, como si no hubiera pasado nada.
+5. **Go back to exactly what you were doing**, as if nothing had happened.
 
-La tarea entra en crudo al final del fichero. Ya se coloca en su sitio al revisar con
+The task lands raw at the end of the file. It gets filed properly when reviewed with
 `/backlog`.

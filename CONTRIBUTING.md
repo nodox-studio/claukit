@@ -31,7 +31,7 @@ it goes in `keywords` and in the plugin's README:
 | `script` | Supporting executable with no interface of its own | Other pieces |
 | `tool` | A function exposed to the model (MCP and similar) | The model |
 
-A plugin usually combines several: `inicio` is a **command + hook**, `guard` is **hooks**.
+A plugin usually combines several: `start` is a **command + hook**, `guard` is **hooks**.
 
 ### 2. Documentation for two readers
 

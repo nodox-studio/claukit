@@ -1,6 +1,0 @@
-{
-  "name": "voz",
-  "description": "Dictado por voz en local (Whisper) en un panel de Ghostty",
-  "version": "0.1.0",
-  "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
-}

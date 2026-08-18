@@ -3,6 +3,41 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.4.0 — 2026-08-18
+
+Everything the kit ships is now in English, and the commands have short names.
+
+### Changed — breaking
+
+- **Plugins renamed to English**: `inicio` → `start`, `sesiones` → `sessions`,
+  `voz` → `voice`, `figma-cuentas` → `figma-accounts`. `backlog`, `inbox` and `guard`
+  keep their names. **Reinstall from the marketplace** — the old names are gone.
+- **Commands renamed**: `/guarda` → `/save`, `/retomar` → **`/continue`**, `/voz` →
+  `/dictate`, `/figma-cuenta` → `/account`, `/atajos` → `/shortcuts`. `/task`, `/backlog`,
+  `/inbox` and `/kit` are unchanged.
+
+  `/continue` rather than the obvious `/resume`, because `/resume` is a Claude Code
+  built-in and a plugin command by that name would shadow it.
+- **The prompts themselves are in English**, not just the docs: the commands, the scripts
+  and the welcome hook. A contributor who does not read Spanish could not maintain them
+  before.
+- **`CLAUKIT_INDICE` → `CLAUKIT_INDEX`.** The old name still works.
+
+### Added
+
+- **`CLAUKIT_LANG`** — everything the kit writes (backlog sections, session files, replies)
+  comes out in **English by default**, and this sets your own: `es`, `fr`, `pt`… Every
+  script announces the resolved language to the model, so it applies without repeating
+  yourself each session.
+
+### Fixed
+
+- The inbox prompt no longer breaks on bash 3.2 (the one macOS ships): an apostrophe inside
+  a heredoc nested in `$( )` swallowed the rest of the file. The English text is written
+  without contractions.
+- `/shortcuts` recognises shortcuts created by earlier versions instead of reporting them as
+  foreign files.
+
 ## 0.3.1 — 2026-08-18
 
 ### Fixed

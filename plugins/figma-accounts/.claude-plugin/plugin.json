@@ -1,0 +1,9 @@
+{
+  "name": "figma-accounts",
+  "description": "Diagnostica y fija qué cuenta de Figma usa Claude cuando hay varias conectadas",
+  "version": "0.2.0",
+  "author": {
+    "name": "Nodox Studio",
+    "email": "somos@nodox.studio"
+  }
+}

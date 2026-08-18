@@ -1,43 +1,44 @@
 ---
-description: Abre la bandeja de entrada global en una pestaña nueva, para dictar tareas de cualquier proyecto sin interrumpir esta sesión
+description: 📥 INBOX in a separate window, to dictate tasks for any project without interrupting this session
 allowed-tools: Bash(test:*), Bash(osascript:*), Bash(open:*)
 ---
 
-Abre otra instancia de Claude Code en modo **bandeja de entrada global**, en una pestaña
-nueva de la misma ventana de terminal. Allí se dictan tareas con el proyecto delante
-("LNY: ...", "SEK: ...") y cada una cae en el `## Inbox` del backlog que le toca.
+Opens another Claude Code instance in **global inbox** mode, in a new tab of the same
+terminal window. There you dictate tasks with the project name first ("LNY: ...",
+"SEK: ...") and each one lands in the `## Inbox` of the backlog it belongs to.
 
-**Requiere macOS + Ghostty** (usa Cmd+T y permisos de Accesibilidad). En otro sistema o
-terminal, dile al usuario que abra una pestaña él mismo y ejecute
-`bash "${CLAUDE_PLUGIN_ROOT}/scripts/inbox.sh"`, y no intentes el osascript.
+Write anything you say to the user in the language set by `CLAUKIT_LANG`, defaulting to
+English.
 
-Sigue estos pasos exactamente, sin explicar nada entre medias:
+**Requires macOS + Ghostty** (uses Cmd+T and Accessibility permissions). On any other system
+or terminal, tell the user to open a tab themselves and run
+`bash "${CLAUDE_PLUGIN_ROOT}/scripts/inbox.sh"`, and don't attempt the osascript.
 
-1. Si YA estás dentro de la bandeja de entrada (tu prompt de arranque te lo dice), NO
-   ejecutes nada: responde en una línea "Ya estás en la bandeja — dicta directamente" y
-   para aquí.
+Follow these steps exactly, without explaining anything in between:
 
-2. Abre la pestaña y lanza la bandeja, con este comando **tal cual**:
+1. If you're ALREADY inside the inbox (your startup prompt says so), run NOTHING: reply in
+   one line "You're already in the inbox — just dictate" and stop here.
+
+2. Open the tab and launch the inbox, with this command **exactly as it is**:
 
 ```bash
 osascript -e 'tell application "Ghostty" to activate' && sleep 0.3 && osascript -e 'tell application "System Events" to tell process "Ghostty" to keystroke "t" using {command down}' && sleep 0.8 && osascript -e "tell application \"System Events\" to tell process \"Ghostty\" to keystroke \"bash '${CLAUDE_PLUGIN_ROOT}/scripts/inbox.sh'\n\""
 ```
 
-   ⚠️ **No metas los argumentos del usuario dentro del keystroke**, aunque haya pasado
-   una primera tarea. Un keystroke se teclea literalmente en una terminal: cualquier
-   comilla o `;` en ese texto se convertiría en un comando ejecutándose en la pestaña
-   nueva. Si el usuario ha dictado algo, **pásaselo tú en el paso 4** diciéndole que lo
-   repita en la bandeja, o déjalo estar: son dos segundos.
+   ⚠️ **Don't put the user's arguments inside the keystroke**, even if they passed a first
+   task. A keystroke is typed literally into a terminal: any quote or `;` in that text would
+   become a command running in the new tab. If the user dictated something, **hand it over
+   in step 4** by asking them to repeat it in the inbox, or just let it go: it's two seconds.
 
-3. Si el osascript falla con un error de accesibilidad ("not allowed assistive access" o
-   error 1002), ejecuta
+3. If the osascript fails with an accessibility error ("not allowed assistive access" or
+   error 1002), run
    `open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"`
-   y di al usuario en una línea: "Activa Ghostty en Accesibilidad (panel abierto) y vuelve
-   a lanzar /inbox". No hagas nada más.
+   and tell the user in one line: "Enable Ghostty under Accessibility (panel is open) and
+   run /inbox again". Do nothing else.
 
-4. Si todo fue bien, confirma con UNA sola línea: "📥 Bandeja abierta en la pestaña de al
-   lado — dicta con el proyecto delante (LNY: ..., SEK: ...)" y **retoma exactamente lo que
-   estabas haciendo antes**, como si no hubiera pasado nada.
+4. If all went well, confirm in ONE line: "📥 Inbox open in the next tab — dictate with the
+   project name first (LNY: ..., SEK: ...)" and **go back to exactly what you were doing**,
+   as if nothing had happened.
 
-La primera vez, la bandeja se ofrecerá a crear un índice de proyectos para no tener que
-buscar el repo en cada dictado.
+On first run, the inbox offers to build a project index so it doesn't have to hunt for the
+repo on every dictation.

@@ -28,11 +28,11 @@ index; unknown prefixes are asked about rather than guessed.
 
 - The `## Inbox` section of `<project>/brain/backlog.md`, for whichever project matched.
 - `~/.claude/proyectos.yml` — the project index it routes with (aliases and paths). Shared
-  with the `inicio` plugin's setup.
+  with the `start` plugin's setup.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CLAUKIT_INDICE` | `~/.claude/proyectos.yml` | Where the project index lives. |
+| `CLAUKIT_INDEX` | `~/.claude/proyectos.yml` | Where the project index lives. |
 
 ## For the LLM
 

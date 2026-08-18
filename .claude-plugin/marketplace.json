@@ -8,15 +8,15 @@
   },
   "plugins": [
     {
-      "name": "inicio",
+      "name": "start",
       "description": "Start here: explains what each piece of the kit does, recommends which ones to install for the way you work, walks you through the initial setup, and creates short prefix-free shortcuts for the kit's commands.",
       "category": "productivity",
       "keywords": ["command", "hook", "onboarding", "setup", "guide", "shortcuts"],
       "author": {
         "name": "Nodox Studio"
       },
-      "source": "./plugins/inicio",
-      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/inicio"
+      "source": "./plugins/start",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/start"
     },
     {
       "name": "backlog",
@@ -30,15 +30,15 @@
       "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/backlog"
     },
     {
-      "name": "sesiones",
-      "description": "End the day without losing the thread: /guarda writes the session state into the project and generates a startup prompt, and /retomar picks it up days later and continues where you left off.",
+      "name": "sessions",
+      "description": "End the day without losing the thread: /save writes the session state into the project and generates a startup prompt, and /continue picks it up days later and continues where you left off.",
       "category": "productivity",
       "keywords": ["command", "sessions", "context", "handoff", "resume"],
       "author": {
         "name": "Nodox Studio"
       },
-      "source": "./plugins/sesiones",
-      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/sesiones"
+      "source": "./plugins/sessions",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/sessions"
     },
     {
       "name": "inbox",
@@ -52,26 +52,26 @@
       "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/inbox"
     },
     {
-      "name": "figma-cuentas",
-      "description": "For anyone with several Figma accounts connected (personal and work): /figma-cuenta tells you which one is active and pins the right one for the rest of the session, which is the real cause of almost every \"no edit access\".",
+      "name": "figma-accounts",
+      "description": "For anyone with several Figma accounts connected (personal and work): /account tells you which one is active and pins the right one for the rest of the session, which is the real cause of almost every \"no edit access\".",
       "category": "design",
       "keywords": ["command", "figma", "accounts", "mcp", "design"],
       "author": {
         "name": "Nodox Studio"
       },
-      "source": "./plugins/figma-cuentas",
-      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/figma-cuentas"
+      "source": "./plugins/figma-accounts",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/figma-accounts"
     },
     {
-      "name": "voz",
+      "name": "voice",
       "description": "Voice dictation with Whisper running locally: /voz opens the tool in a terminal pane so you can talk to Claude instead of typing. Requires macOS with Ghostty.",
       "category": "productivity",
       "keywords": ["command", "voice", "dictation", "whisper", "macos"],
       "author": {
         "name": "Nodox Studio"
       },
-      "source": "./plugins/voz",
-      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/voz"
+      "source": "./plugins/voice",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/voice"
     },
     {
       "name": "guard",
