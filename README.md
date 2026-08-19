@@ -25,7 +25,6 @@ Then only what you want:
 /plugin install inbox@claukit
 /plugin install figma-accounts@claukit
 /plugin install voice@claukit
-/plugin install guard@claukit
 ```
 
 Every plugin is independent — you don't need all of them, or any particular order.
@@ -90,8 +89,6 @@ Worth knowing before installing anything:
   - `voice` downloads its installer from
     [`nodox-studio/claude-voice`](https://github.com/nodox-studio/claude-voice) the first
     time you use it. The command tells you, and you approve it.
-  - `guard` queries [OSV](https://osv.dev) to check whether a package you're about to
-    install has a known CVE. Package name and version travel, nothing else. Turn it off
     with `CLAUKIT_OFFLINE=1`.
 
   Without those two plugins, the kit makes no network requests at all.
@@ -103,7 +100,6 @@ Worth knowing before installing anything:
 ## Requirements
 
 - **Whole kit**: Claude Code. Scripts are bash/zsh (macOS and Linux).
-- **`guard`**: `python3` and `jq`. No dependencies beyond the standard library.
 - **`inbox` and `voice`**: macOS with [Ghostty](https://ghostty.org) — they open tabs and
   panes through AppleScript, and macOS will ask for Accessibility permission the first
   time. No other plugin depends on a particular terminal.
@@ -121,3 +117,16 @@ MIT — use it, change it, redistribute it. See [LICENSE](LICENSE).
 ---
 
 Built by [Nodox Studio](https://nodox.studio).
+
+## The guard lives elsewhere now
+
+The security hook that used to ship here is at
+[nodox-studio/claukit-guard](https://github.com/nodox-studio/claukit-guard).
+
+It blocks destructive commands, secret reads and malicious packages — which means it holds
+lists of credential variable names, reverse-shell patterns and malicious domains, and runs on
+every tool call. That is what the job requires, and it is also indistinguishable from a
+credential harvester to a scanner. On a machine with an endpoint agent it will be flagged, and
+**that is the agent doing its job, not a bug to work around.** It was split out so this repo
+can be cloned on a managed device without carrying attack signatures along. Read its README
+before installing it anywhere managed.

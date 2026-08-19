@@ -24,7 +24,6 @@ Y después, solo lo que te interese:
 /plugin install inbox@claukit
 /plugin install figma-accounts@claukit
 /plugin install voice@claukit
-/plugin install guard@claukit
 ```
 
 Cada plugin es independiente: no hace falta instalarlos todos ni en un orden concreto.
@@ -88,8 +87,6 @@ Conviene saberlo antes de instalar nada:
   - `voice` descarga su instalador de
     [`nodox-studio/claude-voice`](https://github.com/nodox-studio/claude-voice) la primera
     vez que lo usas. El comando te avisa y lo apruebas tú.
-  - `guard` consulta [OSV](https://osv.dev) para saber si un paquete que vas a instalar
-    tiene un CVE conocido. Viaja el nombre y la versión del paquete, nada más. Se apaga
     con `CLAUKIT_OFFLINE=1`.
 
   Sin esos dos plugins, el kit no hace ninguna petición de red.
@@ -101,7 +98,6 @@ Conviene saberlo antes de instalar nada:
 ## Requisitos
 
 - **Todo el kit**: Claude Code. Los scripts son bash/zsh (macOS y Linux).
-- **`guard`**: `python3` y `jq`. Sin dependencias más allá de la librería estándar.
 - **`inbox` y `voice`**: macOS con [Ghostty](https://ghostty.org) — abren pestañas y paneles
   con AppleScript, y la primera vez macOS pedirá permiso de Accesibilidad para la terminal.
   El resto de plugins no dependen de ningún terminal concreto.
@@ -119,3 +115,16 @@ MIT — úsalo, cámbialo y redistribúyelo. Ver [LICENSE](LICENSE).
 ---
 
 Hecho por [Nodox Studio](https://nodox.studio).
+
+## El guard ya no vive aquí
+
+El hook de seguridad que antes venía en este repo está en
+[nodox-studio/claukit-guard](https://github.com/nodox-studio/claukit-guard).
+
+Bloquea comandos destructivos, lecturas de secretos y paquetes maliciosos, lo que implica que
+lleva listas de nombres de variables con credenciales, patrones de reverse shell y dominios
+maliciosos, y se ejecuta en cada llamada de herramienta. Eso es lo que exige su trabajo, y es
+también indistinguible de un robador de credenciales para un antivirus. En un equipo con EDR
+saltará la alarma, y **eso es el agente haciendo su trabajo, no un fallo que sortear**. Se separó
+para que este repo se pueda clonar en un equipo gestionado sin arrastrar firmas de ataque.
+Lee su README antes de instalarlo en un equipo corporativo.
