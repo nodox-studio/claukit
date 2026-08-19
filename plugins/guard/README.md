@@ -72,7 +72,11 @@ Claude should refuse with a `permissionDecisionReason` from `git-safety.sh`. If 
 
 1. **Fail-closed on crash.** A guard that crashes silently is worse than no guard — it gives false confidence. If the Python script throws or the bash script errors, the tool call is denied with a clear reason.
 2. **Curated, not heuristic.** The threat catalog lists real IOCs from real incidents (Postmark, typosquats of `request`, `colors`, etc.). No fuzzy ML, no false-positive theatre.
-3. **No state.** Hooks read stdin, decide, exit. No log files in your home, no telemetry, no network unless explicitly checking a package registry.
+3. **Almost no state.** Hooks read stdin, decide, exit. No telemetry, and no network unless
+   explicitly checking a package registry. One exception, so you know it is there: blocked and
+   prompted calls are appended to `~/.claude/claukit-guard.log` — timestamp, tool, reason, and
+   the first 200 characters of the command. That last part can capture a secret if one was
+   sitting on the command line, which is worth knowing before you share the file.
 4. **One responsibility per file.** `claukit-guard.py` handles paths + supply chain + content scanning. `git-safety.sh` handles git footguns. Each is auditable in one read.
 
 ## Threat catalog

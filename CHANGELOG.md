@@ -7,6 +7,23 @@ All notable changes to this project are documented here. Format follows
 
 ### Fixed
 
+- **`guard` failed open when it crashed, while promising the opposite.** Denials work by
+  printing a decision and exiting `0`. An uncaught exception exits `1` with nothing on stdout,
+  which Claude Code treats as a non-blocking hook error — so the tool call went through
+  unchecked. Meanwhile the README said *"Fail-closed on crash. A guard that crashes silently is
+  worse than no guard — it gives false confidence."* It described its own bug.
+
+  `main()` is now wrapped: any escaping exception denies the call and says why. Verified by
+  feeding the hook malformed input — it denies — and a normal call — it stays silent.
+
+- **`guard`'s deny messages linked to a 404.** They pointed at `blob/main/SECURITY-PATTERNS.md`;
+  the file lives under `plugins/guard/docs/`. That link is what a blocked user clicks.
+
+- **`guard`'s README claimed "no log files in your home".** It writes
+  `~/.claude/claukit-guard.log` on every block, including the first 200 characters of the
+  command — which can capture a secret. Documented instead of removed: the audit trail is worth
+  keeping, the false claim was not.
+
 - **`guard` missed `curl -fsSL URL | bash`.** The RCE pipe pattern used `\S+` between the
   command and the pipe, which spans a single token — so any flag before the URL walked past it,
   and that is how nearly everyone writes it. `zsh`, `fish` and `dash` were also missing from the

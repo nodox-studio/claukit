@@ -355,7 +355,7 @@ def check_bash(cmd: str) -> None:
             deny(
                 "blocked remote code execution pattern (pipe to shell). "
                 "Download to a tempfile, verify, then run. See: "
-                "github.com/nodox-studio/claukit/blob/main/SECURITY-PATTERNS.md#8"
+                "github.com/nodox-studio/claukit/blob/main/plugins/guard/docs/SECURITY-PATTERNS.md#8"
             )
 
     # Deferred execution: download to /tmp then run in same chain
@@ -364,7 +364,7 @@ def check_bash(cmd: str) -> None:
             deny(
                 "blocked deferred remote-code execution (download → execute). "
                 "Use a verified install pattern: "
-                "github.com/nodox-studio/claukit/blob/main/SECURITY-PATTERNS.md#8"
+                "github.com/nodox-studio/claukit/blob/main/plugins/guard/docs/SECURITY-PATTERNS.md#8"
             )
 
     # Reverse shells
@@ -556,5 +556,36 @@ def main() -> None:
     sys.exit(0)
 
 
+def _fail_closed(exc: BaseException) -> None:
+    """Deny the call when the guard itself breaks.
+
+    Denying is done by printing a decision and exiting 0. An uncaught exception
+    exits 1 with nothing on stdout, which Claude Code treats as a non-blocking
+    hook error — the tool then runs unguarded. That is the opposite of what this
+    plugin promises, and the failure is silent, which is the worst kind.
+    """
+    try:
+        print(json.dumps({
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": (
+                    f"ClauKit Guard crashed ({exc.__class__.__name__}) and denied this call "
+                    f"rather than let it through unchecked. Re-run with the guard disabled if "
+                    f"you need to proceed, and please report this."
+                ),
+            }
+        }))
+    except Exception:
+        # Even the denial failed: exit 2, which Claude Code treats as blocking.
+        sys.exit(2)
+    sys.exit(0)
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except BaseException as exc:  # noqa: BLE001 — deliberate: nothing may escape
+        _fail_closed(exc)
