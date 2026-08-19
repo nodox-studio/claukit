@@ -79,7 +79,9 @@ SENSITIVE_ENV_VARS = [
 # ── Dangerous command patterns ─────────────────────────────────────────────────
 
 RCE_PIPE_PATTERNS = [
-    r"(curl|wget)\s+\S+\s*\|\s*(bash|sh|python3?|perl|ruby|node)",
+    # `\S+` only spans one token, so any flag before the URL slipped through:
+    # `curl -fsSL URL | bash` — which is how almost everyone writes it.
+    r"(curl|wget)\s+[^|]*\|\s*(bash|sh|zsh|fish|dash|python3?|perl|ruby|node)",
     r"base64\s+-d\s*\|\s*(bash|sh|python3?|perl)",
     r"eval\s*\$\(",
     r"python3?\s+-c\s+['\"].*exec\(",

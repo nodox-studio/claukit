@@ -7,6 +7,15 @@ All notable changes to this project are documented here. Format follows
 
 ### Fixed
 
+- **`guard` missed `curl -fsSL URL | bash`.** The RCE pipe pattern used `\S+` between the
+  command and the pipe, which spans a single token — so any flag before the URL walked past it,
+  and that is how nearly everyone writes it. `zsh`, `fish` and `dash` were also missing from the
+  list of shells. Both fixed.
+
+  This is not hypothetical: `voice` installs itself with `curl -LsSf … | zsh`, and the kit's own
+  security hook did not see it. Fixing the pattern means the guard now blocks that install — see
+  the note below.
+
 - **The `guard` plugin no longer ships its test suite.** Installing it wrote the suite into
   `~/.claude/plugins/`, and those files contain textbook attack signatures as literal strings —
   reverse shells, `curl | bash`, `base64 -d | bash`, reads of `id_rsa`. They are never executed;
