@@ -89,6 +89,28 @@ function probeInsets(proc, screen, win) {
   } catch (e) { return { left: 0, top: 0 }; }
 }
 
+// Firma de la configuración de pantallas: si cambia, hay monitor nuevo,
+// desconectado o recolocado.
+function screenSig(screens) {
+  return screens.map(s => `${s.name}:${s.x},${s.y},${s.w},${s.h}`).join('|');
+}
+
+// Resuelve en qué pantalla trabajamos y cuál es su área útil real. Los insets
+// se miden una vez por pantalla y se cachean; medir sin ventanas no vale, así
+// que en ese caso no se guarda nada.
+function resolveScreen(proc, opt, allInsets, recalibrate) {
+  const screens = getScreens();
+  const screen = pickScreen(screens, opt.display);
+  if (!screen) return null;
+  let insets = allInsets[screen.name];
+  if (!insets || recalibrate) {
+    const wins = getWindows(proc, opt);
+    if (wins.length) { insets = probeInsets(proc, screen, wins[0]); allInsets[screen.name] = insets; }
+    else insets = { left: 0, top: 0 };
+  }
+  return { screens, screen, insets, area: usableArea(screen, insets, opt) };
+}
+
 function usableArea(screen, insets, opt) {
   const m = opt.margin, ins = insets || { left: 0, top: 0 };
   return {
@@ -268,19 +290,10 @@ function run(argv) {
   try { proc = getProc(se, opt.app); }
   catch (e) { return `No encuentro la app "${opt.app}". ¿Está abierta?`; }
 
-  const screens = getScreens();
-  const screen = pickScreen(screens, opt.display);
-  if (!screen) return `No encuentro la pantalla "${opt.display}". Mira: ghostty-grid --list`;
-
-  // Área útil real de esta pantalla (medida una vez y cacheada).
   const allInsets = saved.insets || {};
-  let insets = allInsets[screen.name];
-  if (!insets || opt.recalibrate) {
-    const probeWins = getWindows(proc, opt);
-    insets = probeWins.length ? probeInsets(proc, screen, probeWins[0]) : { left: 0, top: 0 };
-    allInsets[screen.name] = insets;
-  }
-  let area = usableArea(screen, insets, opt);
+  let r0 = resolveScreen(proc, opt, allInsets, opt.recalibrate);
+  if (!r0) return `No encuentro la pantalla "${opt.display}". Mira: ghostty-grid --list`;
+  let screens = r0.screens, screen = r0.screen, insets = r0.insets, area = r0.area;
 
   // --- --list --------------------------------------------------------------
   if (opt.list) {
@@ -345,6 +358,9 @@ function run(argv) {
     if (wins.length > g.cols * g.rows) {
       return { msg: `Tienes ${wins.length} ventanas y el grid ${g.cols}×${g.rows} solo da para ${g.cols * g.rows}. Amplíalo o usa --only.`, over: true };
     }
+    // Persistimos ANTES de mover: si hay un vigilante corriendo, así lee la
+    // configuración nueva y empuja en la misma dirección en vez de pelearse.
+    if (!silent) persist();
     const plan = layout(wins, area, g.cols, g.rows, opt);
     const res = apply(proc, plan, opt);
     if (opt.front && !silent) { try { Application(opt.app).activate(); } catch (e) {} }
@@ -358,9 +374,23 @@ function run(argv) {
   if (opt.watch) {
     persist();
     console.log(`Vigilando ${opt.app} en ${screen.name} cada ${opt.interval}s. Ctrl+C para parar.`);
-    let skip = new Set(), lastN = -1, lastKey = '';
+    let skip = new Set(), lastN = -1, lastKey = '', lastSig = screenSig(screens);
     while (true) {
       try {
+        // Si enchufas o quitas un monitor, la pantalla de destino y su área
+        // cambian. Sin esto el vigilante seguiría colocando en coordenadas de
+        // un monitor que ya no está, y amontonaría las ventanas en el borde.
+        const now = getScreens(), sig = screenSig(now);
+        if (sig !== lastSig) {
+          lastSig = sig;
+          const r = resolveScreen(proc, opt, allInsets, false);
+          if (r) {
+            screen = r.screen; insets = r.insets; area = r.area; screens = r.screens;
+            skip = new Set();
+            console.log(`pantallas: ${now.length} · paso a ${screen.name} (${area.w}×${area.h})`);
+            persist();
+          }
+        }
         // Releemos el estado: así un `ghostty-grid 3x3` en otra ventana cambia
         // la rejilla del vigilante sin tener que reiniciarlo.
         const st = loadState();
@@ -370,6 +400,13 @@ function run(argv) {
           if (k !== lastKey) { lastKey = k; skip = new Set(); }
           opt.cols = st.cols; opt.rows = st.rows; opt.gap = st.gap;
           opt.margin = st.margin; opt.align = st.align;
+          // El monitor de destino también se puede cambiar en caliente.
+          if (st.display && st.display !== opt.display) {
+            opt.display = st.display;
+            const r = resolveScreen(proc, opt, allInsets, false);
+            if (r) { screen = r.screen; insets = r.insets; screens = r.screens; skip = new Set();
+                     console.log(`paso a ${screen.name}`); }
+          }
           area = usableArea(screen, insets, opt);
         }
         try { proc = getProc(se, opt.app); } catch (e) { sleep(opt.interval); continue; }
@@ -398,7 +435,6 @@ function run(argv) {
 
   const r = once(false);
   if (!r) return `No hay ventanas de ${opt.app} que repartir.`;
-  if (!r.over) persist();
   return r.msg;
 }
 
