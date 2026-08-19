@@ -46,7 +46,6 @@ claude plugin install start@claukit --scope user
 | **inbox** | command | productivity | `/inbox` | A separate window where you dictate tasks for *any* project, name first. Each lands in the right backlog. |
 | **figma-accounts** | command | design | `/account` | With several Figma accounts connected, tells you which is active and pins the right one. Almost every "no edit access" is this. |
 | **voice** | command | productivity | `/dictate` | Voice dictation with Whisper running locally, in a terminal pane. |
-| **guard** | hook | security | — (runs on its own) | The safety net. Blocks destructive commands, reads of secret-bearing files, `push --force`, and malicious or CVE-affected packages before they run. Fails closed. See [its README](plugins/guard/README.md). |
 
 ### Short names
 
