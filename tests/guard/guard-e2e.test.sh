@@ -7,7 +7,9 @@
 
 set -u
 TEST_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO="$(cd "$TEST_DIR/.." && pwd)"
+# Tests live outside the plugin now, so that an install does not put attack
+# signatures on the user's disk. The plugin root is two levels up.
+REPO="$(cd "$TEST_DIR/../../plugins/guard" && pwd)"
 
 # Refuses to run outside CI unless explicitly allowed — see _edr-guard.sh.
 # `|| exit 2` matters: if the gate file ever goes missing, fail closed.

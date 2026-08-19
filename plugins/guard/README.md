@@ -109,7 +109,7 @@ runs it on every change to `plugins/guard/`.
 On an unmanaged machine, if you really need it locally:
 
 ```bash
-CLAUKIT_ALLOW_GUARD_TESTS=1 bash plugins/guard/tests/run-all.sh
+CLAUKIT_ALLOW_GUARD_TESTS=1 bash tests/guard/run-all.sh
 ```
 
 ## Troubleshooting

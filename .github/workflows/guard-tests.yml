@@ -2,7 +2,7 @@ name: guard tests
 
 # The guard test suite is deliberately NOT run on developer laptops: it prints
 # textbook attack signatures on process command lines and endpoint agents flag
-# the host for it (see plugins/guard/tests/_edr-guard.sh). CI is its home.
+# the host for it (see tests/guard/_edr-guard.sh). CI is its home.
 
 on:
   push:
@@ -35,4 +35,4 @@ jobs:
           jq --version
 
       - name: Run guard test suite
-        run: bash plugins/guard/tests/run-all.sh
+        run: bash tests/guard/run-all.sh

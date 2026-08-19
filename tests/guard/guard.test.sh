@@ -7,7 +7,7 @@
 # and OSV checks are skipped because they need live network access.
 
 TEST_DIR="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$TEST_DIR/../hooks/claukit-guard.py"
+HOOK="$TEST_DIR/../../plugins/guard/hooks/claukit-guard.py"
 
 # Refuses to run outside CI unless explicitly allowed — see _edr-guard.sh.
 # `|| exit 2` matters: if the gate file ever goes missing, fail closed.

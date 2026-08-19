@@ -3,6 +3,25 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.5.1 — 2026-08-19
+
+### Fixed
+
+- **The `guard` plugin no longer ships its test suite.** Installing it wrote the suite into
+  `~/.claude/plugins/`, and those files contain textbook attack signatures as literal strings —
+  reverse shells, `curl | bash`, `base64 -d | bash`, reads of `id_rsa`. They are never executed;
+  they exist so the hook can be asserted to block them. But an endpoint agent scanning files on
+  write does not need them to run: the strings on disk are enough.
+
+  This isolated a machine on 2026-08-18. The gate added in 0.2.0 stops the suite from *running*
+  outside CI, which was the wrong layer — the detection came from installing, not from running.
+  Anyone with Defender, Sophos, CrowdStrike or similar would have hit the same thing simply by
+  installing the plugin.
+
+  The suite moves to `tests/guard/` at the repository root, outside any plugin directory, so it
+  travels with the repo and with CI but never reaches a user's machine. Test paths to the hook
+  and the CI workflow are updated accordingly; the gate stays as a second layer of defence.
+
 ## 0.5.0 — 2026-08-18
 
 ### Added

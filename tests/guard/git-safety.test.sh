@@ -2,7 +2,7 @@
 # Smoke test for hooks/git-safety.sh — covers the four blocked git operations,
 # prefix permutations (cd/rtk proxy/env), and pass-through paths.
 TEST_DIR="$(cd "$(dirname "$0")" && pwd)"
-HOOK="$TEST_DIR/../hooks/git-safety.sh"
+HOOK="$TEST_DIR/../../plugins/guard/hooks/git-safety.sh"
 
 # Refuses to run outside CI unless explicitly allowed — see _edr-guard.sh.
 # `|| exit 2` matters: if the gate file ever goes missing, fail closed.
