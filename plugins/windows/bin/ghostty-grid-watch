@@ -1,0 +1,45 @@
+#!/bin/sh
+# Arranca, para y consulta el vigilante de ghostty-grid.
+#
+# Por qué existe: el vigilante NO puede lanzarse desde launchd. Un proceso
+# arrancado por launchd no hereda el permiso de Accesibilidad y, en vez de
+# fallar, se queda colgado en la primera llamada — sin error y sin diálogo.
+# Tiene que heredarlo de la terminal, así que se arranca desde el shell.
+set -e
+
+GG="$HOME/.local/bin/ghostty-grid"
+PATTERN="ghostty-grid --watch"
+LOG="$HOME/.config/ghostty-grid/watch.log"
+
+CMD="${1:-start}"
+[ $# -gt 0 ] && shift
+QUIET=""
+if [ "${1:-}" = "--quiet" ]; then QUIET=1; shift; fi
+say() { [ -n "$QUIET" ] || echo "$@"; }
+
+running() { pgrep -f "$PATTERN" >/dev/null 2>&1; }
+
+case "$CMD" in
+  start)
+    # Singleton: da igual cuántas ventanas de Ghostty abras, solo corre uno.
+    if running; then
+      say "El vigilante ya estaba corriendo (PID $(pgrep -f "$PATTERN" | head -1))."
+      exit 0
+    fi
+    [ -x "$GG" ] || { echo "No encuentro $GG"; exit 1; }
+    mkdir -p "$(dirname "$LOG")"
+    nohup "$GG" --watch --no-front "$@" >"$LOG" 2>&1 &
+    say "Vigilante arrancado (PID $!). Para pararlo: ghostty-grid-watch stop"
+    ;;
+  stop)
+    if running; then pkill -f "$PATTERN"; say "Vigilante parado."
+    else say "No estaba corriendo."; fi
+    ;;
+  status)
+    if running; then echo "Vigilante corriendo (PID $(pgrep -f "$PATTERN" | head -1))."
+    else echo "Vigilante parado."; fi
+    "$GG" --status 2>/dev/null || true
+    ;;
+  *)
+    echo "uso: ghostty-grid-watch [start|stop|status] [--quiet]"; exit 1 ;;
+esac

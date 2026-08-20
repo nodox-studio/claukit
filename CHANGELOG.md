@@ -3,6 +3,74 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 
+## 0.7.0 — 2026-08-20
+
+### Added
+
+- **`windows`** — `/windows` lays out every Ghostty window in a grid on one monitor, in a single
+  step, for when several Claude Code sessions run in separate windows and you want to see all of
+  them at once. Window managers like Rectangle, or the tiling built into macOS 26, move the focused
+  window one at a time; this takes all of them, and never touches the processes inside them.
+
+  Ships `ghostty-grid`, a dependency-free JXA script installed into `~/.local/bin` on first run, so
+  it also works from a terminal and a keyboard shortcut with no Claude session open.
+  `ghostty-grid-watch start` keeps the grid as windows open, close and get dragged; `--pause`
+  suspends it when you want a window left alone. The watcher is deliberately blocked from
+  `/windows` — it never returns and would hang the session.
+
+  Automatic grids are capped so no window ends up under 460 px wide: 3 columns on a 1512 pt laptop
+  screen, 4 on a 1920 pt display, more on an ultrawide. Nine windows on the laptop used to give four
+  columns of 378 px and now give 3×3 at 498 px. An explicit grid still wins over the cap.
+
+  Four things this had to work around, none of them obvious:
+
+  - Ghostty **renames its windows while running** (the Claude Code spinner), which breaks an
+    Accessibility reference mid-call and reshuffles any title-based ordering. Windows are tracked by
+    index and remapped by normalised title.
+  - Ghostty **cancels a resize** when another instruction lands on top of it. Placement runs in
+    rounds and verifies the real result rather than trusting the call.
+  - `NSScreen.visibleFrame` **does not subtract the menu bar macOS puts on secondary displays**
+    (30 px on a Dell, 33 px on a notched built-in), so the top row lands off-screen. The value
+    cannot be derived, so it is measured and cached per screen.
+  - The watcher must **re-read the display configuration on every pass**. Resolving the monitor once
+    at startup leaves it placing windows at coordinates that no longer exist when a display is
+    unplugged, which macOS clamps into a pile at the screen edge.
+
+  **Not verified:** the watcher has not been exercised across a live monitor disconnect while
+  running — that fix was verified by changing the target display instead.
+
+## 0.6.0 — 2026-08-19
+
+### Removed
+
+- **`guard` moves to its own repository** ([nodox-studio/claukit-guard](https://github.com/nodox-studio/claukit-guard)).
+
+  The hook enumerates credential variable names (`ANTHROPIC_API_KEY`, `AWS_SECRET_ACCESS_KEY`,
+  `STRIPE_SECRET_KEY`…), reverse-shell patterns and known-malicious domains, and computes Shannon
+  entropy over strings — and it runs on every tool call. That is a blocklist doing defensive work,
+  and feature for feature it is also the profile of a credential harvester. A scanner cannot tell
+  the two apart, and neither can an analyst reading the file cold.
+
+  The lists *are* the product: a guard that detects token exfiltration has to know what tokens are
+  called. There is no version of it that both works and stops looking like that, so it does not
+  belong on a managed device. Corporate security asked for it to be stopped on one, which is the
+  right call and not something to engineer around — making the file less detectable would mean
+  evading an endpoint control.
+
+  Splitting it out means the rest of the kit — plain markdown and files under `~/.claude` — can be
+  cloned and developed on a managed machine without dragging attack signatures along. Anyone who
+  wants the guard installs it from its own repo, on a machine where that is appropriate.
+
+  Its four outstanding fixes travelled with it, on the `fixes-from-claukit` branch there: fail-closed
+  on crash (it failed **open** while the README promised otherwise), the `curl -fsSL URL | bash`
+  bypass, deny messages linking to a 404, and a false "no log files in your home" claim.
+
+- **The guard also shipped its test suite to every user's machine.** Installing it wrote files
+  containing attack signatures as literal strings into `~/.claude/plugins/`. They are never executed
+  — but an endpoint agent scanning files on write does not need them to run, and this isolated a
+  machine from its corporate network on 2026-08-18. Resolved by the split: nothing of the guard
+  ships from here any more.
+
 ## 0.5.0 — 2026-08-18
 
 ### Added

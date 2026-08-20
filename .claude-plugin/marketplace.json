@@ -72,6 +72,17 @@
       },
       "source": "./plugins/voice",
       "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/voice"
+    },
+    {
+      "name": "windows",
+      "description": "Lays out every Ghostty window in a grid on one monitor, in a single step, so several Claude Code sessions are visible at once. Window managers move the focused window; this takes all of them. Requires macOS with Ghostty.",
+      "category": "productivity",
+      "keywords": ["command", "windows", "tiling", "ghostty", "macos"],
+      "author": {
+        "name": "Nodox Studio"
+      },
+      "source": "./plugins/windows",
+      "homepage": "https://github.com/nodox-studio/claukit/tree/main/plugins/windows"
     }
   ],
   "homepage": "https://github.com/nodox-studio/claukit"

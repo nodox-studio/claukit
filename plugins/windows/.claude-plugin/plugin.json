@@ -1,6 +1,9 @@
 {
-  "name": "ventanas",
+  "name": "windows",
   "description": "Lays out every Ghostty window in a grid on one monitor",
   "version": "0.1.0",
-  "author": { "name": "Nodox Studio", "email": "somos@nodox.studio" }
+  "author": {
+    "name": "Nodox Studio",
+    "email": "somos@nodox.studio"
+  }
 }
