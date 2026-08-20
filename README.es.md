@@ -44,6 +44,7 @@ claude plugin install start@claukit --scope user
 | **inbox** | comando | productivity | `/inbox` | Una ventana aparte donde dictas tareas de *cualquier* proyecto con el nombre delante. Cada una cae en el backlog que le toca. |
 | **figma-accounts** | comando | design | `/account` | Con varias cuentas de Figma conectadas, dice cuál está activa y fija la correcta. Casi todos los "no edit access" son eso. |
 | **voice** | comando | productivity | `/dictate` | Dictado por voz con Whisper en local, en un panel de la terminal. |
+| **windows** | comando | productivity | `/windows` | Reparte todas las ventanas de Ghostty en cuadrícula en un monitor. |
 
 ### Nombres cortos
 

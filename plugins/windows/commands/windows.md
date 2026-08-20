@@ -1,6 +1,6 @@
 ---
-description: Reparte las ventanas de Ghostty en cuadrícula en un monitor
-argument-hint: [3x3 | 4x2 | --pick | --list | --auto | --only <texto>]
+description: Lay out every Ghostty window in a grid on one monitor
+argument-hint: [3x3 | 4x2 | --pick | --list | --auto | --only <text>]
 allowed-tools: Bash(sh:*)
 ---
 
